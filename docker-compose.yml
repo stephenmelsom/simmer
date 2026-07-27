@@ -4,6 +4,12 @@ services:
     image: simmer:latest
     container_name: simmer
     restart: unless-stopped
+    # Pin the LAN resolver. Docker seeds a container resolv.conf from the host
+    # at create time; if the container starts at boot before dhcpcd has written
+    # /etc/resolv.conf, it bakes in an empty upstream list and every outbound
+    # lookup fails with EAI_AGAIN until the container is recreated.
+    dns:
+      - ${DNS_SERVER:-10.0.0.1}
     ports:
       - "8686:8686"
     environment:
