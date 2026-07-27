@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AuthEnv } from "../auth/middleware.js";
 import { resolveDashboard, isAdmin } from "../dashboards.js";
-import { exportYaml, importYaml, getAppConfig } from "../configYaml.js";
+import { exportYaml, importYaml, readConfigText, getAppConfig, ConfigError } from "../configYaml.js";
 import { getMetars, validIcaos } from "../widgets/metar.js";
 import { getSolar } from "../widgets/solar.js";
 import { getOpenMeteo } from "../widgets/weather.js";
@@ -82,6 +82,34 @@ apiRoutes.post("/config/import", async (c) => {
     return c.json({ ok: true });
   } catch (err) {
     return c.json({ error: (err as Error).message }, 400);
+  }
+});
+
+// ---- In-app config editor (raw file text, so comments survive a round-trip) ----
+
+apiRoutes.get("/config/raw", (c) => {
+  if (!isAdmin(c.get("user").groups)) return c.json({ error: "admin group required" }, 403);
+  return c.json({ yaml: readConfigText() });
+});
+
+apiRoutes.post("/config/save", async (c) => {
+  const groups = c.get("user").groups;
+  if (!isAdmin(groups)) return c.json({ error: "admin group required" }, 403);
+  const text = await c.req.text();
+  try {
+    // Unlike /config/import, this keeps the author's formatting and guards
+    // against an edit that would lock the author out of this very screen.
+    importYaml(text, {
+      preserveText: true,
+      requireAdminGroups: groups,
+      force: c.req.query("force") === "1",
+      dryRun: c.req.query("dryRun") === "1",
+    });
+    return c.json({ ok: true });
+  } catch (err) {
+    // Only our own codes go out — YAMLParseError carries an unrelated `code`.
+    const code = err instanceof ConfigError ? err.code : undefined;
+    return c.json({ error: (err as Error).message, code }, 400);
   }
 });
 

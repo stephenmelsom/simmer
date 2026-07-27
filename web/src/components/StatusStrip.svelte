@@ -2,7 +2,11 @@
   import { api } from "../lib/api";
   import type { Cached, SessionInfo, SolarReport, StationReport } from "../lib/types";
 
-  let { session, homeAirport }: { session: SessionInfo; homeAirport: string } = $props();
+  let {
+    session,
+    homeAirport,
+    onOpenConfig,
+  }: { session: SessionInfo; homeAirport: string; onOpenConfig: () => void } = $props();
 
   let now = $state(new Date());
   let home = $state<StationReport | null>(null);
@@ -69,7 +73,10 @@
   {/if}
   <span class="spacer"></span>
   <span class="who">{session.name}</span>
-  <a class="logout" href="/auth/logout">SIGN OUT</a>
+  {#if session.admin}
+    <button class="navlink" onclick={onOpenConfig}>CONFIG</button>
+  {/if}
+  <a class="navlink" href="/auth/logout">SIGN OUT</a>
   <span class="break" aria-hidden="true"></span>
 </header>
 
@@ -146,13 +153,18 @@
     font-family: var(--font-body);
   }
 
-  .logout {
+  /* Strip nav: the sign-out link and the admin-only config button read alike. */
+  .navlink {
     font-family: var(--font-display);
     font-size: 10px;
     letter-spacing: 0.2em;
     color: var(--chart-ink-dim);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
   }
-  .logout:hover {
+  .navlink:hover {
     color: var(--phosphor);
     text-decoration: none;
   }
@@ -186,7 +198,8 @@
     .spacer {
       order: 4;
     }
-    .logout {
+    /* Equal order values keep DOM order, so CONFIG stays left of SIGN OUT. */
+    .navlink {
       order: 5;
     }
     .break {

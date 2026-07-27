@@ -12,6 +12,36 @@ export async function api<T>(path: string): Promise<T> {
   return body as T;
 }
 
+/** A failed API call; `code` lets callers offer a targeted recovery action. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/** POST a raw text body (the config endpoints take YAML, not JSON) and read a JSON reply. */
+export async function postText<T>(path: string, text: string): Promise<T> {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain; charset=utf-8", Accept: "application/json" },
+    body: text,
+  });
+  if (res.status === 401) {
+    window.location.href = "/auth/login";
+    throw new Error("Redirecting to sign-in");
+  }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new ApiError(body?.error ?? `Request failed (${res.status})`, res.status, body?.code);
+  }
+  return body as T;
+}
+
 /** "3 min ago" style age for observation timestamps. */
 export function ageOf(iso: string | null | undefined): string {
   if (!iso) return "";

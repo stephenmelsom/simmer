@@ -2,6 +2,7 @@
   import { api } from "./lib/api";
   import type { ResolvedDashboard, SessionInfo } from "./lib/types";
   import StatusStrip from "./components/StatusStrip.svelte";
+  import ConfigEditor from "./components/ConfigEditor.svelte";
   import MetarBoard from "./widgets/MetarBoard.svelte";
   import HamConditions from "./widgets/HamConditions.svelte";
   import ServiceLinks from "./widgets/ServiceLinks.svelte";
@@ -11,6 +12,7 @@
   let session = $state<SessionInfo | null>(null);
   let dashboard = $state<ResolvedDashboard | null>(null);
   let loadError = $state<string | null>(null);
+  let configOpen = $state(false);
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let sweeping = $state(!reducedMotion);
@@ -45,7 +47,7 @@
     <p class="eyebrow phosphor">SIMMER · INITIALIZING</p>
   </main>
 {:else}
-  <StatusStrip {session} homeAirport={dashboard.homeAirport} />
+  <StatusStrip {session} homeAirport={dashboard.homeAirport} onOpenConfig={() => (configOpen = true)} />
   <main class="grid" data-dashboard={dashboard.name}>
     {#each dashboard.widgets as placement (placement.id)}
       <div
@@ -72,12 +74,19 @@
       <section class="panel empty">
         <p class="eyebrow">DASHBOARD · {dashboard.name.toUpperCase()}</p>
         <p class="state-msg">
-          This panel is dark — add a widget to get started. Edit the config
-          (simmer.yaml) or import one at <span class="data">/api/config/import</span>.
+          {#if session.admin}
+            This panel is dark — add a widget to get started. Open
+            <span class="data">CONFIG</span> in the status strip to edit the config.
+          {:else}
+            This panel is dark — no widgets are configured for your group yet.
+          {/if}
         </p>
       </section>
     {/if}
   </main>
+  {#if configOpen && session.admin}
+    <ConfigEditor onClose={() => (configOpen = false)} onSaved={load} />
+  {/if}
 {/if}
 
 <style>

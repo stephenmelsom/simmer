@@ -110,8 +110,65 @@ export function exportYaml(): string {
   return YAML.stringify(doc, { lineWidth: 120 });
 }
 
+/** The config file exactly as it sits on disk — comments and formatting intact. */
+export function readConfigText(): string {
+  try {
+    return fs.readFileSync(env.configFile, "utf8");
+  } catch {
+    // Shouldn't happen (loadConfigAtBoot writes the template), but a regenerated
+    // snapshot beats an error page.
+    return exportYaml();
+  }
+}
+
+/** Thrown for config problems; `code` lets the UI offer a targeted recovery. */
+export class ConfigError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+    this.name = "ConfigError";
+  }
+}
+
+export interface ImportOptions {
+  /**
+   * Persist the submitted text verbatim instead of a normalized re-serialization,
+   * and keep a .bak of the previous file. The in-app editor round-trips this file,
+   * and YAML.stringify drops every comment — which is where the settings are
+   * documented. Round-tripping raw text is lossless: loadConfigAtBoot re-parses it
+   * through the same normalizers, so the resulting state is identical either way.
+   */
+  preserveText?: boolean;
+  /**
+   * Groups of the user making the change; refuses configs that would strip their
+   * own admin access. See isAdmin() — admin is the first group_dashboards entry,
+   * so a stray edit here is self-locking (or self-escalating, when emptied).
+   */
+  requireAdminGroups?: string[];
+  /** Apply anyway, past the admin guard. */
+  force?: boolean;
+  /** Validate only — never touches SQLite or the file. */
+  dryRun?: boolean;
+}
+
+/** Refuse a config that would cost the author the admin rights they're using. */
+function assertKeepsAdmin(doc: YamlShape, actorGroups: string[]): void {
+  const nextAdmin = Array.isArray(doc.group_dashboards) ? doc.group_dashboards[0]?.group : undefined;
+  if (typeof nextAdmin !== "string" || !nextAdmin) {
+    throw new ConfigError(
+      "group_dashboards is empty, which would make every signed-in user an admin. Add an admin group as the first entry.",
+      "admin_lockout",
+    );
+  }
+  if (!actorGroups.includes(nextAdmin)) {
+    throw new ConfigError(
+      `This config makes "${nextAdmin}" the admin group and you're not in it — saving would lock you out of this editor.`,
+      "admin_lockout",
+    );
+  }
+}
+
 /** Import a YAML snapshot: replaces dashboards in SQLite and rewrites the config file. */
-export function importYaml(text: string): void {
+export function importYaml(text: string, opts: ImportOptions = {}): void {
   const doc = YAML.parse(text) as YamlShape;
   if (!doc || typeof doc !== "object") throw new Error("Import is not a YAML mapping");
   const dashboards = dashboardsFromYaml(doc);
@@ -123,10 +180,20 @@ export function importYaml(text: string): void {
   for (const n of referenced) {
     if (!names.has(n)) throw new Error(`Config references dashboard "${n}" that is not defined under dashboards:`);
   }
+  // Runs before any mutation, so a refusal leaves the running config untouched.
+  if (opts.requireAdminGroups && !opts.force) assertKeepsAdmin(doc, opts.requireAdminGroups);
+  if (opts.dryRun) return;
+
   applyAppConfig(doc);
   replaceAllDashboards(dashboards);
   fs.mkdirSync(path.dirname(env.configFile), { recursive: true });
-  fs.writeFileSync(env.configFile, exportYaml(), "utf8");
+  if (opts.preserveText) {
+    // The editor has no undo of its own; keep one step back on disk.
+    if (fs.existsSync(env.configFile)) fs.copyFileSync(env.configFile, `${env.configFile}.bak`);
+    fs.writeFileSync(env.configFile, text.endsWith("\n") ? text : `${text}\n`, "utf8");
+  } else {
+    fs.writeFileSync(env.configFile, exportYaml(), "utf8");
+  }
 }
 
 const DEFAULT_CONFIG = `# Simmer configuration — https://simmer.themelsoms.com

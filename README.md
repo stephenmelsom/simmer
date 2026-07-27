@@ -58,8 +58,8 @@ npm run build    # web → web/dist, server → server/dist
 ```
 
 On first boot the server writes a starter `data/simmer.yaml` and seeds SQLite
-from it. Edit the YAML and restart (or POST it to `/api/config/import`) to
-change dashboards.
+from it. To change dashboards, use the in-app **CONFIG** editor (fastest — see
+below), or edit the YAML and restart, or POST it to `/api/config/import`.
 
 ## Deployment
 
@@ -125,12 +125,32 @@ Widget settings reference:
 displayed temperatures and wind; aviation numbers stay aviation (knots, SM,
 inHg), and the raw METAR string is always the unmodified °C teletype.
 
+### Editing config from the UI
+
+Admins get a **CONFIG** button in the status strip. It opens the live
+`simmer.yaml` in a full-screen editor — comments and formatting included — and
+saving applies immediately, with no restart. **CHECK** validates without
+applying, **REVERT** discards, and **DOWNLOAD A COPY** grabs a backup. Tab
+indents, ⌘/Ctrl+S saves, Esc closes. Every save first copies the previous file
+to `data/simmer.yaml.bak`.
+
+Saving refuses a config that would cost you your own admin access — either
+because the first `group_dashboards` entry names a group you're not in, or
+because the list is empty (which would make *every* signed-in user an admin).
+You can override with **APPLY ANYWAY**. If you do lock yourself out, recover by
+editing `data/simmer.yaml` on the host (or restoring the `.bak`) and restarting:
+app config is always re-read from the file at boot.
+
 **Export / import** (requires membership in the first-listed group, i.e. admins):
 
 ```sh
 curl -H "Cookie: $SESSION" https://themelsoms.com/api/config/export > simmer.yaml
 curl -X POST --data-binary @simmer.yaml -H "Cookie: $SESSION" https://themelsoms.com/api/config/import
 ```
+
+Note `/api/config/import` normalizes the file (comments are dropped) and skips
+the admin guard; the in-app editor's `/api/config/save` preserves your text and
+enforces it.
 
 ## API
 
@@ -144,7 +164,8 @@ curl -X POST --data-binary @simmer.yaml -H "Cookie: $SESSION" https://themelsoms
 | `GET /api/widgets/solar` | HF propagation snapshot |
 | `GET /api/widgets/weather?lat=..&lon=..` | Open-Meteo current conditions |
 | `GET /api/widgets/links/health?placement=ID` | health dots for one links widget |
-| `GET /api/config/export` · `POST /api/config/import` | YAML round-trip (admin) |
+| `GET /api/config/export` · `POST /api/config/import` | YAML round-trip, normalized (admin) |
+| `GET /api/config/raw` · `POST /api/config/save` | in-app editor: raw file text in, verbatim out (admin). `?dryRun=1` validates only, `?force=1` overrides the admin guard |
 
 Widget responses are wrapped as `{ data, stale, fetchedAt }` — `stale: true`
 means the upstream fetch failed and you're seeing the last good value.
