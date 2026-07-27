@@ -10,7 +10,27 @@ export const authRoutes = new Hono();
 
 authRoutes.get("/login", async (c) => {
   if (env.authMode === "disabled") return c.redirect("/");
-  const { url, codeVerifier, state } = await startLogin();
+
+  let started: Awaited<ReturnType<typeof startLogin>>;
+  try {
+    // Discovery talks to Pocket ID over the network. It fails for boring
+    // reasons (IdP down, container DNS wedged) and must not surface as a
+    // bare 500 on the page every signed-out visitor lands on.
+    started = await startLogin();
+  } catch (err) {
+    console.error("[simmer] OIDC discovery failed:", err);
+    return c.html(
+      authPage({
+        title: "Simmer — sign-in unavailable",
+        eyebrow: "SIGN-IN UNAVAILABLE",
+        message: "Couldn't reach the identity provider. This is usually temporary.",
+        action: "TRY AGAIN",
+      }),
+      502,
+    );
+  }
+
+  const { url, codeVerifier, state } = started;
   // base64url the JSON: raw quotes/commas are illegal in cookie values and
   // browsers silently drop the cookie, killing the flow at the callback.
   const txn = sign(Buffer.from(JSON.stringify({ v: codeVerifier, s: state })).toString("base64url"));
@@ -25,12 +45,30 @@ authRoutes.get("/login", async (c) => {
 authRoutes.get("/callback", async (c) => {
   if (env.authMode === "disabled") return c.redirect("/");
   const raw = unsign(getCookie(c, OIDC_TXN_COOKIE));
-  if (!raw) return c.text("Login session expired — start again at /auth/login", 400);
+  if (!raw) {
+    return c.html(
+      authPage({
+        title: "Simmer — sign-in expired",
+        eyebrow: "SIGN-IN EXPIRED",
+        message: "That login attempt timed out. Start again.",
+        action: "TRY AGAIN",
+      }),
+      400,
+    );
+  }
   let txn: { v: string; s: string };
   try {
     txn = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
   } catch {
-    return c.text("Malformed login transaction — start again at /auth/login", 400);
+    return c.html(
+      authPage({
+        title: "Simmer — sign-in failed",
+        eyebrow: "SIGN-IN FAILED",
+        message: "That login attempt was malformed. Start again.",
+        action: "TRY AGAIN",
+      }),
+      400,
+    );
   }
 
   // Rebuild the callback URL on our canonical base (behind Caddy the request
@@ -46,7 +84,15 @@ authRoutes.get("/callback", async (c) => {
     return c.redirect("/");
   } catch (err) {
     console.error("[simmer] OIDC callback failed:", err);
-    return c.text("Sign-in failed — check the server log, then start again at /auth/login", 502);
+    return c.html(
+      authPage({
+        title: "Simmer — sign-in failed",
+        eyebrow: "SIGN-IN FAILED",
+        message: "Sign-in didn't complete. Check the server log, then try again.",
+        action: "TRY AGAIN",
+      }),
+      502,
+    );
   }
 });
 
@@ -57,14 +103,27 @@ authRoutes.get("/logout", (c) => {
   return c.redirect(env.authMode === "disabled" ? "/" : "/auth/logged-out");
 });
 
-authRoutes.get("/logged-out", (c) =>
-  c.html(`<!doctype html>
+interface AuthPage {
+  title: string;
+  /** Small caps label above the message, e.g. "SESSION CLOSED". */
+  eyebrow: string;
+  message: string;
+  /** Button label; always returns to /auth/login. */
+  action: string;
+}
+
+/**
+ * Standalone page for the /auth routes. These render before (or instead of)
+ * the SPA, so they carry their own styles rather than loading the bundle.
+ */
+function authPage({ title, eyebrow, message, action }: AuthPage): string {
+  return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Simmer — signed out</title>
+  <title>${title}</title>
   <style>
     body {
       margin: 0; min-height: 100vh; display: grid; place-items: center;
@@ -97,10 +156,21 @@ authRoutes.get("/logged-out", (c) =>
 <body>
   <div class="panel">
     <p class="brand">SIMMER</p>
-    <p class="eyebrow">SESSION CLOSED</p>
-    <p class="msg">You're signed out.</p>
-    <a class="button" href="/auth/login">SIGN BACK IN</a>
+    <p class="eyebrow">${eyebrow}</p>
+    <p class="msg">${message}</p>
+    <a class="button" href="/auth/login">${action}</a>
   </div>
 </body>
-</html>`),
+</html>`;
+}
+
+authRoutes.get("/logged-out", (c) =>
+  c.html(
+    authPage({
+      title: "Simmer — signed out",
+      eyebrow: "SESSION CLOSED",
+      message: "You're signed out.",
+      action: "SIGN BACK IN",
+    }),
+  ),
 );
