@@ -56,9 +56,11 @@ Admins get a `CONFIG` button in the status strip that opens a full-screen YAML t
 ### Widgets (`server/src/widgets/`, `web/src/widgets/`)
 Widgets are first-party — no plugin framework. Each server widget is a fetcher wrapped in `cached()` (`cache.ts`): a TTL cache with **stale-on-error** (serves the last good value flagged `stale: true` when the upstream refresh fails) and in-flight de-duplication (concurrent requests for a key share one fetch). All upstream calls go through `upstream()`, which sets the Simmer `User-Agent` and a hard timeout. Widget responses are wrapped `{ data, stale, fetchedAt }`.
 
-Four widget types (the `WidgetType` union in `db.ts` and `WIDGET_TYPES` in `configYaml.ts` must stay in sync): `metar`, `solar` (HamQSL HF propagation), `links` (bookmarks + optional server-side health-ping), `clock` (Open-Meteo *or* home-airport METAR — never both). Adding a widget type touches: the union in `db.ts`, `WIDGET_TYPES`, a fetcher + API route, and the `{#if}` dispatch in `App.svelte`.
+Six widget types (the `WidgetType` union in `db.ts` and `WIDGET_TYPES` in `configYaml.ts` must stay in sync): `metar`, `solar` (HamQSL HF propagation), `links` (bookmarks + optional server-side health-ping), `clock` (Open-Meteo *or* home-airport METAR — never both), `hunting`, `gamelands`. Adding a widget type touches: the union in `db.ts`, `WIDGET_TYPES`, a fetcher + API route, and the `{#if}` dispatch in `App.svelte`.
 
 The `hunting` widget is config-only (no server fetcher): seasons live in the placement's `settings`. Optional `zones: [{id,label}]` + `default_zone` render a picker (choice kept in browser `localStorage`, key `simmer:hunting:zone`), and each season can carry `zones: {<id>: {start,end,note}}` overrides; without `zones` it behaves as a flat list.
+
+The `gamelands` widget is likewise config-only: `settings.lands` is a hand-curated list (`id`, `name`, `days`, `sunday`, `permit`, `rules[]`, `url`, `updated`) shown through a picker (`localStorage` key `simmer:gamelands:selected`). The source of truth is the per-land rule in NC Admin Code 15A NCAC 10D .02xx (fetchable from reports.oah.state.nc.us); no NCWRC API carries rules.
 
 Aviation numbers stay aviation (knots, SM, inHg) regardless of the `units` setting; `units` (imperial default / metric) only affects displayed temp/wind, and the raw METAR string is always the unmodified °C teletype. METAR parsing uses `metar-taf-parser` (don't hand-roll); flight category is derived from ceiling + visibility in `metar.ts:flightCategory`.
 

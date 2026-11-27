@@ -35,7 +35,7 @@ interface YamlShape extends Partial<AppConfig> {
   dashboards?: Record<string, { widgets?: YamlWidget[] }>;
 }
 
-const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting"];
+const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands"];
 
 let appConfig: AppConfig = {
   skin: "aviation",
@@ -389,6 +389,82 @@ dashboards:
               icon: "🌰"
               start: "2026-12-10"
               end: "2027-01-30"
+      # NC game land rules — each land's rule is in NC Admin Code 15A NCAC 10D
+      # .02xx (sections linked per land); "7 days/week" lands allow Sunday hunting,
+      # "6 days/week" lands do not. Hand-curated: re-check "updated" against the
+      # current rule each August 1 (rule amendments take effect then).
+      - widget: gamelands
+        x: 0
+        y: 8
+        w: 6
+        h: 3
+        settings:
+          title: GAMELANDS · NC
+          source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps
+          default: harris
+          lands:
+            - id: harris
+              name: Harris
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
+              days: 7 days/week
+              sunday: true
+              permit: Turkey by permit (not archery zones)
+              updated: "2026-11"
+              rules:
+                - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
+                - "Waterfowl (posted impoundments): Tue/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
+                - No permanent hunting blinds
+                - Bicycles restricted (hunters in the act of hunting exempt)
+                - No horseback riding or target shooting
+            - id: jordan
+              name: Jordan
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
+              days: 6 days/week
+              sunday: false
+              permit: Turkey by permit (not archery zones)
+              updated: "2026-11"
+              rules:
+                - Deer (either sex) on open days of the All Lawful Weapons season
+                - "Waterfowl: Mon/Wed/Sat, opening and closing days, Thanksgiving, Christmas, New Year's"
+                - Horseback only on posted areas (American Tobacco Trail, equestrian trails); 16+ need a game land license off the ATT
+                - Bicycles restricted to designated areas (hunters in the act of hunting exempt)
+                - Camping only on posted areas
+                - No target shooting
+            - id: butner-falls
+              name: Butner-Falls of Neuse
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
+              days: 6 days/week
+              sunday: false
+              permit: Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1
+              updated: "2026-11"
+              rules:
+                - "Deer (either sex): first open day of the All Lawful Weapons season through the 2nd Friday after"
+                - "Waterfowl: Tue/Thu/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
+                - No dogs for deer west of NC 50 and south of Falls Lake
+                - Bicycles restricted to designated areas (hunters in the act of hunting exempt)
+                - "Camping on posted areas; Mountains-to-Sea Trail camp area year-round, 2 nights max, no campfires"
+                - No horseback riding or target shooting
+            - id: chatham
+              name: Chatham
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0216.html"
+              days: 7 days/week
+              sunday: true
+              updated: "2026-11"
+              rules:
+                - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
+                - "Horseback: 7 days May 16 to Aug 31, Sundays only Sep 1 to May 15"
+                - Bicycles restricted (hunters in the act of hunting exempt)
+                - No target shooting
+            - id: lee
+              name: Lee
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0245.html"
+              days: 7 days/week
+              sunday: true
+              updated: "2026-11"
+              rules:
+                - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
+                - Bicycles restricted (hunters in the act of hunting exempt)
+                - No target shooting
   home:
     widgets:
       - widget: clock

@@ -8,6 +8,7 @@
   import ServiceLinks from "./widgets/ServiceLinks.svelte";
   import ClockWeather from "./widgets/ClockWeather.svelte";
   import Hunting from "./widgets/Hunting.svelte";
+  import Gamelands from "./widgets/Gamelands.svelte";
 
   let session = $state<SessionInfo | null>(null);
   let dashboard = $state<ResolvedDashboard | null>(null);
@@ -67,6 +68,8 @@
           <ClockWeather settings={placement.settings} homeAirport={dashboard.homeAirport} />
         {:else if placement.widget === "hunting"}
           <Hunting settings={placement.settings} />
+        {:else if placement.widget === "gamelands"}
+          <Gamelands settings={placement.settings} />
         {/if}
       </div>
     {/each}
