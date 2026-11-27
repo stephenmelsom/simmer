@@ -5,6 +5,13 @@
     start: string; // "YYYY-MM-DD"
     end: string; // "YYYY-MM-DD"
     note?: string;
+    // Per-zone overrides; any of start/end/note replace the base values.
+    zones?: Record<string, { start?: string; end?: string; note?: string }>;
+  }
+
+  interface Zone {
+    id: string;
+    label: string;
   }
 
   type Status = "open" | "upcoming" | "closed";
@@ -20,6 +27,32 @@
   let title = $derived<string>(typeof settings.title === "string" ? settings.title : "HUNTING");
   let source = $derived<string | undefined>(typeof settings.source === "string" ? settings.source : undefined);
   let seasons = $derived<Season[]>(Array.isArray(settings.seasons) ? settings.seasons : []);
+  let zones = $derived<Zone[]>(
+    Array.isArray(settings.zones)
+      ? settings.zones.filter((z: any) => z && typeof z.id === "string" && typeof z.label === "string")
+      : [],
+  );
+
+  // Selection is per-browser. Not keyed by placement id: those are reassigned on every config save.
+  const ZONE_KEY = "simmer:hunting:zone";
+  let storedZone = $state<string | null>(null);
+  try {
+    storedZone = localStorage.getItem(ZONE_KEY);
+  } catch {}
+
+  // Stored choice if still valid, else default_zone, else the first zone.
+  let zone = $derived<string | undefined>(
+    zones.find((z) => z.id === storedZone)?.id ??
+      zones.find((z) => z.id === settings.default_zone)?.id ??
+      zones[0]?.id,
+  );
+
+  function pickZone(id: string) {
+    storedZone = id;
+    try {
+      localStorage.setItem(ZONE_KEY, id);
+    } catch {}
+  }
 
   // Parse "YYYY-MM-DD" as a local calendar date (avoids UTC-parse off-by-one).
   function parseDate(s: string): Date | null {
@@ -34,7 +67,9 @@
     const today = new Date();
     const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const out: Row[] = [];
-    for (const s of seasons) {
+    for (const base of seasons) {
+      const o = zone ? base.zones?.[zone] : undefined;
+      const s = { ...base, ...o };
       const startDate = parseDate(s.start);
       const endDate = parseDate(s.end);
       if (!startDate || !endDate) continue;
@@ -65,6 +100,16 @@
 <section class="panel">
   <header>
     <p class="eyebrow">{title}</p>
+    {#if zones.length}
+      <select
+        class="zone"
+        aria-label="Hunting zone"
+        value={zone}
+        onchange={(e) => pickZone(e.currentTarget.value)}
+      >
+        {#each zones as z (z.id)}<option value={z.id}>{z.label}</option>{/each}
+      </select>
+    {/if}
     <span class="tally" class:live={openCount > 0}>{openCount} IN SEASON</span>
   </header>
 
@@ -128,6 +173,25 @@
   .tally.live {
     color: var(--vfr);
     text-shadow: 0 0 6px color-mix(in srgb, var(--vfr) 60%, transparent);
+  }
+
+  .zone {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--phosphor);
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--phosphor) 35%, transparent);
+    border-radius: 3px;
+    padding: 1px 4px;
+    min-width: 0;
+  }
+  .zone option {
+    background: var(--panel-black);
+    color: var(--chart-ink);
   }
 
   ul {

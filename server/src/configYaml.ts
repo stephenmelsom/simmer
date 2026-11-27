@@ -283,9 +283,15 @@ dashboards:
                   url: https://pota.app
                   icon: "🏞️"
       # NC 2026-2027 game seasons — dates from the NCWRC "season dates at a glance"
-      # sheet. Deer/bear vary by zone (windows below are representative) and some
-      # migratory-bird splits firm up when the digest publishes Aug 1, 2026. The
-      # widget derives Open/Upcoming/Closed from today's date; update yearly.
+      # sheet. The panel has a zone picker (remembered per browser): deer dates use
+      # NCWRC's five deer regions, and each season can override start/end/note per
+      # zone id under "zones:". Seasons without an override are statewide. Bear is
+      # by management unit/county, so the per-region values are the nearest match
+      # (see notes). CWD Management Area counties (Cumberland/Sampson, Forsyth/
+      # Stokes/Surry/Wilkes/Yadkin) have their own dates and a special Aug 22-23
+      # early season — check the sheet. Some migratory-bird splits firm up when the
+      # digest publishes Aug 1, 2026. The widget derives Open/Upcoming/Closed from
+      # today's date; update yearly.
       - widget: hunting
         x: 8
         y: 5
@@ -294,23 +300,50 @@ dashboards:
         settings:
           title: HUNTING · NC
           source: https://www.ncwildlife.gov/regulations/2026-2027-season-dates-glance
+          default_zone: central
+          zones:
+            - { id: ne, label: Northeastern }
+            - { id: se, label: Southeastern }
+            - { id: central, label: Central }
+            - { id: nw, label: Northwestern }
+            - { id: west, label: Western }
           seasons:
             # Big game
             - name: Deer (Archery)
               icon: "🏹"
               start: "2026-09-12"
               end: "2026-10-02"
-              note: varies by zone
+              zones:
+                central: { end: "2026-10-30" }
+                nw: { end: "2026-11-06" }
+                west: { end: "2026-11-13" }
+            - name: Deer (Blackpowder)
+              icon: "💥"
+              start: "2026-10-03"
+              end: "2026-10-16"
+              zones:
+                central: { start: "2026-10-31", end: "2026-11-13" }
+                nw: { start: "2026-11-07", end: "2026-11-20" }
+                west: { start: "2026-11-14", end: "2026-11-27" }
             - name: Deer (Gun)
               icon: "🦌"
               start: "2026-10-17"
               end: "2027-01-01"
-              note: varies by zone
+              zones:
+                central: { start: "2026-11-14" }
+                nw: { start: "2026-11-21" }
+                west: { start: "2026-11-28" }
             - name: Black Bear
               icon: "🐻"
               start: "2026-10-03"
               end: "2027-01-01"
-              note: varies by zone
+              note: by county
+              zones:
+                ne: { start: "2026-11-14", end: "2026-12-27", note: "coastal · by county" }
+                se: { start: "2026-11-09", note: "coastal · by county" }
+                central: { start: "2026-11-14", note: "piedmont · by county" }
+                nw: { start: "2026-11-21", note: "piedmont · by county" }
+                west: { note: "mountain · splits" }
             - name: Wild Turkey (Spring)
               icon: "🦃"
               start: "2027-04-17"

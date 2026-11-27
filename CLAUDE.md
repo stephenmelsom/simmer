@@ -58,6 +58,8 @@ Widgets are first-party — no plugin framework. Each server widget is a fetcher
 
 Four widget types (the `WidgetType` union in `db.ts` and `WIDGET_TYPES` in `configYaml.ts` must stay in sync): `metar`, `solar` (HamQSL HF propagation), `links` (bookmarks + optional server-side health-ping), `clock` (Open-Meteo *or* home-airport METAR — never both). Adding a widget type touches: the union in `db.ts`, `WIDGET_TYPES`, a fetcher + API route, and the `{#if}` dispatch in `App.svelte`.
 
+The `hunting` widget is config-only (no server fetcher): seasons live in the placement's `settings`. Optional `zones: [{id,label}]` + `default_zone` render a picker (choice kept in browser `localStorage`, key `simmer:hunting:zone`), and each season can carry `zones: {<id>: {start,end,note}}` overrides; without `zones` it behaves as a flat list.
+
 Aviation numbers stay aviation (knots, SM, inHg) regardless of the `units` setting; `units` (imperial default / metric) only affects displayed temp/wind, and the raw METAR string is always the unmodified °C teletype. METAR parsing uses `metar-taf-parser` (don't hand-roll); flight category is derived from ceiling + visibility in `metar.ts:flightCategory`.
 
 ## Deployment notes
