@@ -40,10 +40,20 @@
     } catch {}
   }
 
+  // Expired once settings.valid_through ("YYYY-MM-DD", inclusive) has passed. NC rules
+  // and season dates run July 1 - June 30, so the rules shown may no longer apply.
+  let expired = $derived.by(() => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(settings.valid_through ?? ""));
+    if (!m) return false;
+    const today = new Date();
+    const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return now > new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  });
+
   let rules = $derived<string[]>(Array.isArray(land?.rules) ? land.rules.filter((r) => typeof r === "string") : []);
 </script>
 
-<section class="panel">
+<section class="panel" class:stale={expired}>
   <header>
     <p class="eyebrow">{title}</p>
     {#if lands.length}
@@ -52,6 +62,10 @@
       </select>
     {/if}
   </header>
+
+  {#if expired}
+    <p class="expired">RULES EXPIRED — season year ended; verify before relying on this</p>
+  {/if}
 
   {#if !land}
     <p class="state-msg">No gamelands configured — add a lands list to this widget's settings.</p>
@@ -121,6 +135,22 @@
   .pick option {
     background: var(--panel-black);
     color: var(--chart-ink);
+  }
+
+  .expired {
+    margin: 0 0 6px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--panel-black);
+    background: var(--ifr);
+  }
+  .stale ul,
+  .stale .facts {
+    opacity: 0.55;
   }
 
   .facts {

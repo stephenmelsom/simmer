@@ -86,6 +86,16 @@
 
   let openCount = $derived(rows.filter((r) => r.status === "open").length);
 
+  // Expired = the dates are for a past season year. Uses settings.valid_through
+  // ("YYYY-MM-DD", inclusive) when set; otherwise once every season has closed.
+  let expired = $derived.by(() => {
+    const today = new Date();
+    const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const v = parseDate(settings.valid_through);
+    if (v) return now > v;
+    return rows.length > 0 && rows.every((r) => r.status === "closed");
+  });
+
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function fmt(d: Date): string {
     return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
@@ -97,7 +107,7 @@
   }
 </script>
 
-<section class="panel">
+<section class="panel" class:stale={expired}>
   <header>
     <p class="eyebrow">{title}</p>
     {#if zones.length}
@@ -110,7 +120,11 @@
         {#each zones as z (z.id)}<option value={z.id}>{z.label}</option>{/each}
       </select>
     {/if}
-    <span class="tally" class:live={openCount > 0}>{openCount} IN SEASON</span>
+    {#if expired}
+      <span class="expired" title="These season dates are for a past season year. Update the config.">DATES EXPIRED</span>
+    {:else}
+      <span class="tally" class:live={openCount > 0}>{openCount} IN SEASON</span>
+    {/if}
   </header>
 
   {#if !rows.length}
@@ -170,6 +184,21 @@
     color: var(--chart-ink-dim);
     flex: none;
   }
+  .expired {
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--panel-black);
+    background: var(--ifr);
+    flex: none;
+  }
+  .stale ul {
+    opacity: 0.55;
+  }
+
   .tally.live {
     color: var(--vfr);
     text-shadow: 0 0 6px color-mix(in srgb, var(--vfr) 60%, transparent);

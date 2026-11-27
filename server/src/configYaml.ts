@@ -301,6 +301,7 @@ dashboards:
           title: HUNTING · NC
           source: https://www.ncwildlife.gov/regulations/2026-2027-season-dates-glance
           default_zone: central
+          valid_through: "2027-06-30" # NC license year ends Jun 30; panel flags itself expired after
           zones:
             - { id: ne, label: Northeastern }
             - { id: se, label: Southeastern }
@@ -402,6 +403,7 @@ dashboards:
           title: GAMELANDS · NC
           source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps
           default: harris
+          valid_through: "2027-06-30" # rules are re-amended each Aug 1; panel flags itself expired after
           lands:
             - id: harris
               name: Harris
