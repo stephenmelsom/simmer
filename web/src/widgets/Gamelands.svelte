@@ -3,6 +3,7 @@
     id: string;
     name: string;
     region?: string;
+    zone?: string; // NCWRC deer zone(s), by county
     url?: string; // that land's rule/map page
     days?: string; // e.g. "7 days/week"
     sunday?: boolean;
@@ -71,6 +72,9 @@
     <p class="state-msg">No gamelands configured — add a lands list to this widget's settings.</p>
   {:else}
     <dl class="facts">
+      {#if land.zone}
+        <div><dt>Zone</dt><dd class="data">{land.zone}</dd></div>
+      {/if}
       {#if land.days}
         <div><dt>Days</dt><dd class="data">{land.days}</dd></div>
       {/if}

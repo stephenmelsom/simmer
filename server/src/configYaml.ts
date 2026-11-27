@@ -407,6 +407,7 @@ dashboards:
           lands:
             - id: harris
               name: Harris
+              zone: "Central (Chatham) · Northeastern (Wake) · Southeastern (Harnett)"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
               days: 7 days/week
               sunday: true
@@ -420,6 +421,7 @@ dashboards:
                 - No horseback riding or target shooting
             - id: jordan
               name: Jordan
+              zone: "Central (Chatham, Durham, Orange) · Northeastern (Wake)"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
               days: 6 days/week
               sunday: false
@@ -434,6 +436,7 @@ dashboards:
                 - No target shooting
             - id: butner-falls
               name: Butner-Falls of Neuse
+              zone: "Central (Durham, Granville) · Northeastern (Wake)"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
               days: 6 days/week
               sunday: false
@@ -448,6 +451,7 @@ dashboards:
                 - No horseback riding or target shooting
             - id: chatham
               name: Chatham
+              zone: "Central"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0216.html"
               days: 7 days/week
               sunday: true
@@ -459,6 +463,7 @@ dashboards:
                 - No target shooting
             - id: lee
               name: Lee
+              zone: "Central"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0245.html"
               days: 7 days/week
               sunday: true
