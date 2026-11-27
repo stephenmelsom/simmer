@@ -75,7 +75,7 @@
         <div><dt>Days</dt><dd class="data">{land.days}</dd></div>
       {/if}
       {#if land.sunday !== undefined}
-        <div><dt>Sunday</dt><dd class="data" class:yes={land.sunday}>{land.sunday ? "YES" : "NO"}</dd></div>
+        <div><dt>Sunday</dt><dd class="data" class:yes={land.sunday} class:no={!land.sunday}>{land.sunday ? "YES" : "NO"}</dd></div>
       {/if}
       {#if land.permit}
         <div><dt>Permit</dt><dd class="data">{land.permit}</dd></div>
@@ -179,6 +179,9 @@
   }
   dd.yes {
     color: var(--vfr);
+  }
+  dd.no {
+    color: var(--ifr);
   }
 
   ul {
