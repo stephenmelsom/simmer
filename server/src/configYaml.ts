@@ -308,7 +308,7 @@ dashboards:
               name: "Harris · Wake, Harnett"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
               zone: "Northeastern (Wake) / Southeastern (Harnett)"
-              days: 7 days/week
+              days: "7 days/week"
               sunday: true
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
@@ -327,7 +327,7 @@ dashboards:
               name: "Harris · Chatham"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
               zone: "Central"
-              days: 7 days/week
+              days: "7 days/week"
               sunday: true
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
@@ -346,7 +346,7 @@ dashboards:
               name: "Jordan · Chatham, Durham, Orange"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
               zone: "Central"
-              days: 6 days/week
+              days: "6 days/week"
               sunday: false
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
@@ -366,7 +366,7 @@ dashboards:
               name: "Jordan · Wake"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
               zone: "Northeastern"
-              days: 6 days/week
+              days: "6 days/week"
               sunday: false
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
@@ -386,7 +386,7 @@ dashboards:
               name: "Butner-Falls of Neuse · Durham, Granville"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
               zone: "Central"
-              days: 6 days/week
+              days: "6 days/week"
               sunday: false
               permit: "Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1"
               updated: "2026-11"
@@ -406,7 +406,7 @@ dashboards:
               name: "Butner-Falls of Neuse · Wake"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
               zone: "Northeastern"
-              days: 6 days/week
+              days: "6 days/week"
               sunday: false
               permit: "Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1"
               updated: "2026-11"
@@ -426,7 +426,7 @@ dashboards:
               name: "Chatham"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0216.html"
               zone: "Central"
-              days: 7 days/week
+              days: "7 days/week"
               sunday: true
               updated: "2026-11"
               seasons:
@@ -443,7 +443,7 @@ dashboards:
               name: "Lee"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0245.html"
               zone: "Central"
-              days: 7 days/week
+              days: "7 days/week"
               sunday: true
               updated: "2026-11"
               seasons:
@@ -454,6 +454,80 @@ dashboards:
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
                 - "Bicycles restricted (hunters in the act of hunting exempt)"
+                - "No target shooting"
+            - id: uwharrie
+              name: "Uwharrie"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0286.html"
+              zone: "Central (Davidson, Montgomery, Randolph)"
+              days: "7 days/week"
+              sunday: true
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-31", caveat: "The bow-only window ended Oct 30. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The blackpowder-only window ended Nov 13. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Nov 14 – Nov 27 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
+                - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex): first open day of the visible-antlers season through the 2nd Friday after"
+                - "Waterfowl (posted impoundment): Mon/Wed/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
+                - "No target shooting except at the Flintlock Valley Shooting Range"
+            - id: pisgah-western-zone
+              name: "Pisgah · Western zone"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0260.html"
+              zone: "Western (Avery, Buncombe, Burke, Caldwell, Haywood, Henderson, Madison, McDowell, Mitchell, Transylvania, Yancey)"
+              days: "7 days/week"
+              sunday: true
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The bow-only window ended Nov 13. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-11-14", end: "2027-01-01", caveat_from: "2026-11-28", caveat: "The blackpowder-only window ended Nov 27. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-28", end: "2027-01-01", caveat: "On this game land, deer of either sex may be taken only on Nov 28 (the first open Saturday of the gun season). Outside that day, antlered deer only." }
+                - { name: "Black Bear (1st)", icon: "🐻", start: "2026-10-03", end: "2026-11-21" }
+                - { name: "Black Bear (2nd)", icon: "🐻", start: "2026-12-12", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex): the first open Saturday of the visible-antlers season only"
+                - "Horseback riding prohibited on the Black Bear, Linville River and Little Tablerock tracts"
+                - "Bicycles restricted to designated trails on the Linville River tract (hunters in the act of hunting exempt)"
+                - "Lutz Tract (Caldwell Co.): no alcohol or fires; entry only to hunt, fish, trap, or use posted trails and parking"
+                - "No target shooting on the Black Bear, Linville River and Little Tablerock tracts"
+            - id: pisgah-watauga
+              name: "Pisgah · Watauga"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0260.html"
+              zone: "Northwestern (Watauga)"
+              days: "7 days/week"
+              sunday: true
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-11-07", caveat: "The bow-only window ended Nov 6. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-11-07", end: "2027-01-01", caveat_from: "2026-11-21", caveat: "The blackpowder-only window ended Nov 20. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-21", end: "2027-01-01", caveat: "On this game land, deer of either sex may be taken only on Nov 21 (the first open Saturday of the gun season). Outside that day, antlered deer only." }
+                - { name: "Black Bear (1st)", icon: "🐻", start: "2026-10-03", end: "2026-11-21" }
+                - { name: "Black Bear (2nd)", icon: "🐻", start: "2026-12-12", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex): the first open Saturday of the visible-antlers season only"
+                - "Horseback riding prohibited on the Black Bear, Linville River and Little Tablerock tracts"
+                - "Bicycles restricted to designated trails on the Linville River tract (hunters in the act of hunting exempt)"
+                - "Lutz Tract (Caldwell Co.): no alcohol or fires; entry only to hunt, fish, trap, or use posted trails and parking"
+                - "No target shooting on the Black Bear, Linville River and Little Tablerock tracts"
+            - id: sandy-mush
+              name: "Sandy Mush"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0273.html"
+              zone: "Western (Buncombe, Madison)"
+              days: "3 days/week: Mon, Wed, Sat + holidays"
+              sunday: false
+              permit: "Dove hunting by permit (opening day through the 2nd Saturday)"
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The bow-only window ended Nov 13. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-11-14", end: "2027-01-01", caveat_from: "2026-11-28", caveat: "The blackpowder-only window ended Nov 27. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-28", end: "2027-01-01", caveat: "On this game land, deer of either sex may be taken only on Nov 28 (the first open Saturday of the gun season). Outside that day, antlered deer only." }
+                - { name: "Black Bear (1st)", icon: "🐻", start: "2026-10-03", end: "2026-11-21" }
+                - { name: "Black Bear (2nd)", icon: "🐻", start: "2026-12-12", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex): the first open Saturday of the visible-antlers season only"
+                - "Open days: Mon, Wed, Sat, Thanksgiving, Christmas, Veterans Day, MLK Day, New Year's (not when a holiday falls on Sunday)"
+                - "Horseback riding: designated trails only May 16 to Aug 31, prohibited Sep 1 to May 15"
+                - "Dog training only on Mon, Wed, Sat"
                 - "No target shooting"
           seasons:   # statewide, no zones
             - { name: "Wild Turkey (Spring)", icon: "🦃", start: "2027-04-17", end: "2027-05-15" }
