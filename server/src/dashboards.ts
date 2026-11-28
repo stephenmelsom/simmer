@@ -1,12 +1,19 @@
-import { getDashboardByName, listPlacements, type Placement } from "./db.js";
+import { getDashboardByName, listTabPlacements, listTabs, DEFAULT_TAB_SLUG, type Placement } from "./db.js";
 import { getAppConfig } from "./configYaml.js";
+
+export interface ResolvedTab {
+  id: string;
+  title: string;
+  widgets: Placement[];
+}
 
 export interface ResolvedDashboard {
   name: string;
   matchedGroup: string | null;
   skin: string;
   homeAirport: string;
-  widgets: Placement[];
+  /** Always at least one tab; a single tab means the UI shows no tab bar. */
+  tabs: ResolvedTab[];
 }
 
 /**
@@ -33,7 +40,9 @@ export function resolveDashboard(userGroups: string[]): ResolvedDashboard {
     matchedGroup,
     skin: cfg.skin,
     homeAirport: cfg.home_airport,
-    widgets: dash ? listPlacements(dash.id) : [],
+    tabs: dash
+      ? listTabs(dash.id).map((t) => ({ id: t.slug, title: t.title, widgets: listTabPlacements(t.id) }))
+      : [{ id: DEFAULT_TAB_SLUG, title: "Main", widgets: [] }],
   };
 }
 

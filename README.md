@@ -112,6 +112,26 @@ dashboards:
           refresh_seconds: 300
 ```
 
+### Tabs
+
+A dashboard can be split into tabs. Use `tabs:` instead of `widgets:` (not both):
+
+```yaml
+dashboards:
+  admin:
+    tabs:
+      - id: overview      # lowercase letters/digits/dashes, unique per dashboard; the URL hash (#hunting)
+        title: Overview   # label in the tab bar (defaults to id)
+        widgets: [ ... ]
+      - id: hunting
+        title: Hunting
+        widgets: [ ... ]  # own grid; x/y start at 0 again
+```
+
+A flat `widgets:` list is one implicit tab, and a dashboard with a single tab shows no tab
+bar. Tabs follow the dashboard, so anyone who sees the dashboard sees all its tabs. The
+first tab is the default; the active tab is kept in the URL hash, so `#hunting` deep-links.
+
 Widget settings reference:
 
 | Widget | Settings |

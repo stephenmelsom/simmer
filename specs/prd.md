@@ -162,9 +162,13 @@ default_dashboard: guest   # anyone in no listed group
 2. Walk `group_dashboards` top to bottom; serve the first dashboard whose group the user is in.
 3. If none match, serve `default_dashboard`.
 
-**Data model** (SQLite): `dashboards(id, name)` → `widget_placements(id, dashboard_id,
-widget, settings_json, grid_x, grid_y, w, h)`. The `group → dashboard` mapping is config,
-not a table. YAML export/import round-trips dashboards and the mapping.
+**Tabs.** A dashboard holds one or more ordered **tabs**, each with its own widget grid;
+the user sees every tab of their one resolved dashboard (no per-tab group rules). A flat
+`widgets:` list is a single implicit tab and renders without a tab bar.
+
+**Data model** (SQLite): `dashboards(id, name)` → `dashboard_tabs(id, dashboard_id, slug,
+title, position)` → `widget_placements(id, dashboard_id, tab_id, widget, settings_json,
+grid_x, grid_y, w, h)`. The `group → dashboard` mapping is config, not a table. YAML export/import round-trips dashboards and the mapping.
 
 No admin management surface in v1 — four groups defined once in YAML is enough. Add a
 management screen only if a fifth group ever appears (it may never).

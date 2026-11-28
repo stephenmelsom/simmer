@@ -15,12 +15,18 @@ export interface Placement {
   h: number;
 }
 
+export interface Tab {
+  id: string;
+  title: string;
+  widgets: Placement[];
+}
+
 export interface ResolvedDashboard {
   name: string;
   matchedGroup: string | null;
   skin: string;
   homeAirport: string;
-  widgets: Placement[];
+  tabs: Tab[];
 }
 
 /** Server cache envelope: data + staleness flag. */

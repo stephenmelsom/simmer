@@ -3,13 +3,8 @@
   import type { ResolvedDashboard, SessionInfo } from "./lib/types";
   import StatusStrip from "./components/StatusStrip.svelte";
   import ConfigEditor from "./components/ConfigEditor.svelte";
-  import MetarBoard from "./widgets/MetarBoard.svelte";
-  import HamConditions from "./widgets/HamConditions.svelte";
-  import ServiceLinks from "./widgets/ServiceLinks.svelte";
-  import ClockWeather from "./widgets/ClockWeather.svelte";
-  import Hunting from "./widgets/Hunting.svelte";
-  import Gamelands from "./widgets/Gamelands.svelte";
-  import Regs from "./widgets/Regs.svelte";
+  import TabBar from "./components/TabBar.svelte";
+  import TabGrid from "./components/TabGrid.svelte";
 
   let session = $state<SessionInfo | null>(null);
   let dashboard = $state<ResolvedDashboard | null>(null);
@@ -33,7 +28,25 @@
     }
   }
   load();
+
+  // Active tab lives in the URL hash (#hunting): deep links + back button. An unknown
+  // or missing hash — e.g. a tab removed by a config save — falls back to the first tab.
+  let hash = $state(location.hash.slice(1));
+  const tabs = $derived(dashboard?.tabs ?? []);
+  const activeId = $derived(tabs.find((t) => t.id === hash)?.id ?? tabs[0]?.id ?? "");
+
+  // Tabs mount on first visit, then stay mounted (hidden) so switching back is instant.
+  let visited = $state(new Set<string>());
+  $effect(() => {
+    if (activeId && !visited.has(activeId)) visited = new Set([...visited, activeId]);
+  });
+
+  function selectTab(id: string) {
+    location.hash = id; // fires hashchange
+  }
 </script>
+
+<svelte:window onhashchange={() => (hash = location.hash.slice(1))} />
 
 {#if sweeping}
   <div class="power-sweep" onanimationend={() => (sweeping = false)}></div>
@@ -50,45 +63,21 @@
   </main>
 {:else}
   <StatusStrip {session} homeAirport={dashboard.homeAirport} onOpenConfig={() => (configOpen = true)} />
-  <main class="grid" data-dashboard={dashboard.name}>
-    {#each dashboard.widgets as placement (placement.id)}
-      <div
-        class="cell"
-        style:--gx={placement.grid_x + 1}
-        style:--gy={placement.grid_y + 1}
-        style:--gw={placement.w}
-        style:--gh={placement.h}
-      >
-        {#if placement.widget === "metar"}
-          <MetarBoard settings={placement.settings} />
-        {:else if placement.widget === "solar"}
-          <HamConditions settings={placement.settings} />
-        {:else if placement.widget === "links"}
-          <ServiceLinks settings={placement.settings} placementId={placement.id} />
-        {:else if placement.widget === "clock"}
-          <ClockWeather settings={placement.settings} homeAirport={dashboard.homeAirport} />
-        {:else if placement.widget === "hunting"}
-          <Hunting settings={placement.settings} />
-        {:else if placement.widget === "gamelands"}
-          <Gamelands settings={placement.settings} />
-        {:else if placement.widget === "regs"}
-          <Regs settings={placement.settings} />
-        {/if}
-      </div>
-    {/each}
-    {#if dashboard.widgets.length === 0}
-      <section class="panel empty">
-        <p class="eyebrow">DASHBOARD · {dashboard.name.toUpperCase()}</p>
-        <p class="state-msg">
-          {#if session.admin}
-            This panel is dark — add a widget to get started. Open
-            <span class="data">CONFIG</span> in the status strip to edit the config.
-          {:else}
-            This panel is dark — no widgets are configured for your group yet.
-          {/if}
-        </p>
-      </section>
+  {#if tabs.length > 1}
+    <TabBar {tabs} active={activeId} onSelect={selectTab} />
+  {/if}
+  <main>
+  {#each tabs as tab (tab.id)}
+    {#if visited.has(tab.id)}
+      <TabGrid
+        {tab}
+        dashboardName={dashboard.name}
+        homeAirport={dashboard.homeAirport}
+        admin={session.admin}
+        hidden={tab.id !== activeId}
+      />
     {/if}
+  {/each}
   </main>
   {#if configOpen && session.admin}
     <ConfigEditor onClose={() => (configOpen = false)} onSaved={load} />
@@ -101,43 +90,5 @@
     display: grid;
     place-items: center;
     text-align: center;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: 88px;
-    gap: 10px;
-    padding: 14px;
-    max-width: 1600px;
-    margin: 0 auto;
-  }
-
-  .cell {
-    grid-column: var(--gx) / span var(--gw);
-    grid-row: var(--gy) / span var(--gh);
-    display: flex;
-    min-width: 0;
-  }
-
-  .cell > :global(.panel) {
-    flex: 1;
-  }
-
-  .empty {
-    grid-column: 1 / -1;
-  }
-
-  /* Responsive: below tablet width the panel stacks; placement order wins. */
-  @media (max-width: 840px) {
-    .grid {
-      grid-template-columns: 1fr;
-      grid-auto-rows: auto;
-    }
-    .cell {
-      grid-column: auto;
-      grid-row: auto;
-      min-height: calc(var(--gh) * 72px);
-    }
   }
 </style>
