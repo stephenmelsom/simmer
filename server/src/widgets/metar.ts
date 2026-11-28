@@ -205,7 +205,7 @@ async function getStationCoords(icao: string): Promise<{ lat: number; lon: numbe
 }
 
 /** Great-circle distance in nautical miles. */
-function distanceNm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+export function distanceNm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const r = Math.PI / 180;
   const dLat = (lat2 - lat1) * r;
   const dLon = (lon2 - lon1) * r;

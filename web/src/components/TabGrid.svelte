@@ -10,6 +10,11 @@
   import Maps from "../widgets/Maps.svelte";
   import FlightCats from "../widgets/FlightCats.svelte";
   import WindyMap from "../widgets/WindyMap.svelte";
+  import GrayLine from "../widgets/GrayLine.svelte";
+  import SpaceWeather from "../widgets/SpaceWeather.svelte";
+  import PotaSpots from "../widgets/PotaSpots.svelte";
+  import Repeaters from "../widgets/Repeaters.svelte";
+  import PskReporter from "../widgets/PskReporter.svelte";
 
   let {
     tab,
@@ -57,6 +62,16 @@
         <FlightCats settings={placement.settings} {homeAirport} />
       {:else if placement.widget === "windy"}
         <WindyMap settings={placement.settings} />
+      {:else if placement.widget === "grayline"}
+        <GrayLine settings={placement.settings} />
+      {:else if placement.widget === "spaceweather"}
+        <SpaceWeather settings={placement.settings} />
+      {:else if placement.widget === "pota"}
+        <PotaSpots settings={placement.settings} />
+      {:else if placement.widget === "repeaters"}
+        <Repeaters settings={placement.settings} />
+      {:else if placement.widget === "pskreporter"}
+        <PskReporter settings={placement.settings} placementId={placement.id} />
       {/if}
     </div>
   {/each}

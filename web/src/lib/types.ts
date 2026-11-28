@@ -7,7 +7,7 @@ export interface SessionInfo {
 
 export interface Placement {
   id: number;
-  widget: "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs" | "maps" | "flightcats" | "windy";
+  widget: "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs" | "maps" | "flightcats" | "windy" | "grayline" | "spaceweather" | "pota" | "repeaters" | "pskreporter";
   settings: Record<string, any>;
   grid_x: number;
   grid_y: number;
@@ -85,6 +85,54 @@ export interface SolarReport {
   geomagField: string | null;
   updated: string | null;
   bands: BandCondition[];
+  vhf: VhfCondition[];
+  muf: number | null;
+}
+
+export interface VhfCondition {
+  name: string;
+  location: string;
+  status: string;
+}
+
+export interface SpaceWeather {
+  now: { r: number | null; s: number | null; g: number | null };
+  outlook: { date: string; rMinorProb: number | null; rMajorProb: number | null; sProb: number | null; g: number | null }[];
+  kp: { time: string; kp: number; kind: "observed" | "estimated" | "predicted" }[];
+  alerts: { id: string; issued: string; headline: string }[];
+}
+
+export interface PotaSpot {
+  id: number;
+  time: string;
+  activator: string;
+  frequencyKhz: number | null;
+  band: string;
+  mode: string;
+  park: string;
+  parkName: string | null;
+  location: string | null;
+  comment: string | null;
+}
+
+export interface PskSpot {
+  receiver: string;
+  locator: string | null;
+  where: string | null;
+  distanceKm: number | null;
+  band: string;
+  mode: string;
+  snr: number | null;
+  time: string;
+}
+
+export interface PskReport {
+  callsign: string;
+  windowMinutes: number;
+  count: number;
+  receivers: number;
+  bands: { band: string; count: number; maxKm: number | null }[];
+  farthest: PskSpot[];
 }
 
 export interface CivilianWeather {

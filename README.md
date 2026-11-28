@@ -140,6 +140,11 @@ Widget settings reference:
 | `solar` | `refresh_seconds` |
 | `links` | `groups: [{name, items: [{name, url, icon, healthcheck}]}]` — `icon` is an emoji or image URL |
 | `clock` | `weather_source: open-meteo\|metar`, `latitude`, `longitude`, `place`, `airport`, `units` |
+| `grayline` | `lat`, `lon`, `place` — day/night map, gray line, UTC, sunrise/sunset, grid square (browser-only) |
+| `spaceweather` | `refresh_seconds`, `vhf_locations: [northern_hemi, north_america, europe, europe_6m, europe_4m]` |
+| `pota` | `bands: [160m…70cm]`, `modes: [CW, SSB, FT8, FT4, DATA, AM, FM, RTTY]` (`DATA` = any digital), `max`, `refresh_seconds` |
+| `pskreporter` | `callsign`, `window_minutes` (15–1440), `lat`, `lon` (distance fallback) |
+| `repeaters` | `repeaters: [{freq, offset, tone, mode, name, location, notes, url}]`, `updated`, `title` |
 
 `units` is `imperial` (°F, mph — the default) or `metric` (°C, km/h). It affects
 displayed temperatures and wind; aviation numbers stay aviation (knots, SM,
@@ -183,6 +188,9 @@ enforces it.
 | `GET /api/widgets/metar?ids=KBOI,KSEA&taf=1` | METAR/TAF, parsed + categorized |
 | `GET /api/widgets/solar` | HF propagation snapshot |
 | `GET /api/widgets/weather?lat=..&lon=..` | Open-Meteo current conditions |
+| `GET /api/widgets/spaceweather` | NOAA SWPC scales, Kp forecast, recent alerts |
+| `GET /api/widgets/pota?bands=20m,40m&modes=CW&max=25` | live POTA activator spots |
+| `GET /api/widgets/pskreporter?placement=ID` | PSK Reporter reports for that widget's callsign |
 | `GET /api/widgets/links/health?placement=ID` | health dots for one links widget |
 | `GET /api/config/export` · `POST /api/config/import` | YAML round-trip, normalized (admin) |
 | `GET /api/config/raw` · `POST /api/config/save` | in-app editor: raw file text in, verbatim out (admin). `?dryRun=1` validates only, `?force=1` overrides the admin guard |

@@ -7,6 +7,9 @@ import { getSolar } from "../widgets/solar.js";
 import { getOpenMeteo } from "../widgets/weather.js";
 import { getLinkHealth } from "../widgets/links.js";
 import { getMapPdf } from "../widgets/maps.js";
+import { getSpaceWeather } from "../widgets/spaceweather.js";
+import { getPotaSpots, parseFilter, POTA_BANDS, POTA_MODES } from "../widgets/pota.js";
+import { getPskReports } from "../widgets/pskreporter.js";
 
 export const apiRoutes = new Hono<AuthEnv>();
 
@@ -53,6 +56,37 @@ apiRoutes.get("/widgets/solar", async (c) => {
     return c.json(await getSolar());
   } catch (err) {
     return c.json({ error: (err as Error).message }, upstreamStatus(err));
+  }
+});
+
+apiRoutes.get("/widgets/spaceweather", async (c) => {
+  try {
+    return c.json(await getSpaceWeather());
+  } catch (err) {
+    return c.json({ error: (err as Error).message }, upstreamStatus(err));
+  }
+});
+
+apiRoutes.get("/widgets/pota", async (c) => {
+  try {
+    const bands = parseFilter(c.req.query("bands"), POTA_BANDS, "band");
+    const modes = parseFilter(c.req.query("modes"), POTA_MODES, "mode");
+    const max = Math.min(100, Math.max(1, Number(c.req.query("max")) || 25));
+    return c.json(await getPotaSpots(bands, modes, max));
+  } catch (err) {
+    return c.json({ error: (err as Error).message }, upstreamStatus(err));
+  }
+});
+
+apiRoutes.get("/widgets/pskreporter", async (c) => {
+  const placement = Number(c.req.query("placement"));
+  if (!Number.isInteger(placement)) return c.json({ error: "placement query param required" }, 400);
+  try {
+    return c.json(await getPskReports(placement));
+  } catch (err) {
+    const msg = (err as Error).message;
+    const bad = msg.startsWith("Unknown") || msg.startsWith("Invalid") || msg.startsWith("No callsign");
+    return c.json({ error: msg }, bad ? 400 : 502);
   }
 });
 

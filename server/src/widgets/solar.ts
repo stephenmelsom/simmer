@@ -20,6 +20,16 @@ export interface SolarReport {
   geomagField: string | null;
   updated: string | null;
   bands: BandCondition[];
+  /** VHF phenomena, e.g. { name: "E-Skip", location: "north_america", status: "Band Closed" }. */
+  vhf: VhfCondition[];
+  /** Maximum usable frequency (MHz) when the feed reports one; "NoRpt" → null. */
+  muf: number | null;
+}
+
+export interface VhfCondition {
+  name: string;
+  location: string;
+  status: string;
 }
 
 const parser = new XMLParser({
@@ -58,6 +68,12 @@ export async function getSolar(): Promise<Cached<SolarReport>> {
       merged.set(name, entry);
     }
 
+    const rawVhf = d.calculatedvhfconditions?.phenomenon;
+    const vhfList: any[] = Array.isArray(rawVhf) ? rawVhf : rawVhf ? [rawVhf] : [];
+    const vhf: VhfCondition[] = vhfList
+      .filter((p) => p?.["@_name"])
+      .map((p) => ({ name: p["@_name"], location: p["@_location"] ?? "", status: str(p["#text"] ?? p) ?? "N/A" }));
+
     return {
       solarFlux: num(d.solarflux),
       sunspots: num(d.sunspots),
@@ -68,6 +84,8 @@ export async function getSolar(): Promise<Cached<SolarReport>> {
       geomagField: str(d.geomagfield),
       updated: str(d.updated),
       bands: [...merged.values()],
+      vhf,
+      muf: str(d.muf) ? num(d.muf) : null, // Number("") is 0, so skip empty first
     };
   });
 }

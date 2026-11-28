@@ -58,7 +58,7 @@ interface YamlShape extends Partial<AppConfig> {
 
 const TAB_SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
-const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps", "flightcats", "windy"];
+const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps", "flightcats", "windy", "grayline", "spaceweather", "pota", "repeaters", "pskreporter"];
 
 let appConfig: AppConfig = {
   skin: "aviation",
@@ -378,6 +378,66 @@ dashboards:
               show_taf: true
               refresh_seconds: 300
               units: imperial
+      - id: radio
+        title: Radio
+        widgets:
+          # Day/night map with the gray line (sun +1° to −6°), UTC clock, local
+          # sunrise/sunset and Maidenhead grid. Computed in the browser — no upstream.
+          - widget: grayline
+            x: 0
+            y: 0
+            w: 8
+            h: 4
+            settings:
+              lat: 35.3794
+              lon: -78.7356
+              place: Erwin
+          # NOAA SWPC R/S/G scales, Kp (last 24 h + forecast), 3-day outlook and
+          # 48 h of alerts, plus VHF aurora/E-skip + MUF from the HamQSL feed.
+          # vhf_locations: HamQSL locations to show (northern_hemi, north_america,
+          # europe, europe_6m, europe_4m); default northern_hemi + north_america.
+          - widget: spaceweather
+            x: 8
+            y: 0
+            w: 4
+            h: 6
+            settings:
+              refresh_seconds: 900
+          # Live POTA activator spots. bands (160m … 70cm) and modes (CW, SSB, FT8,
+          # FT4, DATA = any digital, AM, FM, RTTY) filter; omit either for all.
+          - widget: pota
+            x: 0
+            y: 4
+            w: 5
+            h: 5
+            settings:
+              bands: [40m, 20m, 17m, 15m, 10m]
+              modes: []
+              max: 30
+          # Who's hearing you, from PSK Reporter (polled at most every 5 min).
+          # window_minutes: 15–1440. lat/lon: fallback for distances when your
+          # reports carry no locator.
+          - widget: pskreporter
+            x: 5
+            y: 4
+            w: 3
+            h: 5
+            settings:
+              callsign: ""                 # your call, e.g. N0CALL
+              window_minutes: 60
+              lat: 35.3794
+              lon: -78.7356
+          # Hand-kept repeater list. Each entry: freq (required), offset, tone,
+          # mode, name, location, notes, url. Bump updated when you re-check.
+          - widget: repeaters
+            x: 8
+            y: 6
+            w: 4
+            h: 3
+            settings:
+              updated: ""
+              repeaters: []
+              # - { freq: "146.940", offset: "-0.6", tone: "100.0", mode: FM, name: Example, location: Somewhere }
           # NC game lands: rules per land (15A NCAC 10D .02xx, linked per land) plus
           # that land's deer/bear dates. A land that spans several deer/bear zones gets
           # one entry per county group, since dates differ by zone. "7 days/week" lands
