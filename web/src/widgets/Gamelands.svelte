@@ -34,6 +34,12 @@
 
   let { settings }: { settings: Record<string, any> } = $props();
 
+  // Optional per-section source links (shown at the end of each section).
+  let seasonsUrl = $derived<string | undefined>(typeof settings.seasons_url === "string" ? settings.seasons_url : undefined);
+  let statewideUrl = $derived<string | undefined>(
+    typeof settings.statewide_url === "string" ? settings.statewide_url : undefined,
+  );
+
   let title = $derived<string>(typeof settings.title === "string" ? settings.title : "GAMELANDS");
   let source = $derived<string | undefined>(typeof settings.source === "string" ? settings.source : undefined);
   let lands = $derived<Land[]>(
@@ -187,11 +193,13 @@
       {#if landRows.length}
         <h3 class="sec">Seasons</h3>
         {@render seasonList(landRows)}
+        {#if seasonsUrl}<a class="source sec-link" href={seasonsUrl} target="_blank" rel="noreferrer">NCWRC ↗</a>{/if}
       {/if}
 
       {#if statewide.length}
         <h3 class="sec">Statewide</h3>
         {@render seasonList(statewide)}
+        {#if statewideUrl}<a class="source sec-link" href={statewideUrl} target="_blank" rel="noreferrer">DIGEST ↗</a>{/if}
       {/if}
 
       {#if rules.length}
@@ -430,6 +438,11 @@
     text-transform: uppercase;
     color: var(--phosphor);
     border-bottom: 1px solid color-mix(in srgb, var(--phosphor) 25%, transparent);
+  }
+  .sec-link {
+    display: block;
+    text-align: right;
+    padding: 0 6px;
   }
   .body > .sec:first-child {
     margin-top: 2px;

@@ -300,6 +300,8 @@ dashboards:
           title: GAMELANDS · NC
           source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps
           default: harris-wake
+          seasons_url: https://www.ncwildlife.gov/regulations/2026-2027-season-dates-glance
+          statewide_url: https://www.ncwildlife.gov/hunt/fishing-hunting-trapping-regulations
           valid_through: "2027-06-30"
           lands:
             - id: harris-wake
