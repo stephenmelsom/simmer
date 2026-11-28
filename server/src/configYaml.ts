@@ -649,7 +649,7 @@ dashboards:
           - widget: regs
             x: 0
             y: 8
-            w: 12
+            w: 8
             h: 7
             settings:
               title: REGULATIONS · NC
@@ -859,10 +859,10 @@ dashboards:
                 - { id: pisgah-watauga, name: "Pisgah", url: "https://www.ncwildlife.gov/media/943/download" }
                 - { id: sandy-mush, name: "Sandy Mush", url: "https://www.ncwildlife.gov/media/939/download" }
           - widget: links
-            x: 0
-            y: 15
-            w: 12
-            h: 3
+            x: 8
+            y: 8
+            w: 4
+            h: 7
             settings:
               groups:
                 - name: NC Hunting
