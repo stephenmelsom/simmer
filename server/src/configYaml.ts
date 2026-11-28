@@ -858,6 +858,32 @@ dashboards:
                 - { id: pisgah-western-zone, name: "Pisgah", url: "https://www.ncwildlife.gov/media/943/download" }
                 - { id: pisgah-watauga, name: "Pisgah", url: "https://www.ncwildlife.gov/media/943/download" }
                 - { id: sandy-mush, name: "Sandy Mush", url: "https://www.ncwildlife.gov/media/939/download" }
+          - widget: links
+            x: 0
+            y: 15
+            w: 12
+            h: 3
+            settings:
+              groups:
+                - name: NC Hunting
+                  items:
+                    - name: NCWRC Regulations
+                      url: https://www.ncwildlife.gov/hunt/fishing-hunting-trapping-regulations
+                      icon: "📜"
+                    - name: Game Lands Maps
+                      url: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps
+                      icon: "🗺️"
+                    - name: Licenses (Go Outdoors NC)
+                      url: https://www.gooutdoorsnorthcarolina.com
+                      icon: "🪪"
+                - name: onX
+                  items:
+                    - name: onX Hunt (web map)
+                      url: https://webmap.onxmaps.com/hunt
+                      icon: "🧭"
+                    - name: onX Hunt (app info)
+                      url: https://www.onxmaps.com/hunt
+                      icon: "📲"
   home:
     widgets:
       - widget: clock
