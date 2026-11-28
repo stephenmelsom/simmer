@@ -5,6 +5,7 @@
     start: string; // "YYYY-MM-DD"
     end: string; // "YYYY-MM-DD"
     note?: string;
+    windows?: { start: string; end: string }[]; // split season: segments; start/end then span them all
     caveat?: string; // shown behind a (!) button when the season is open with conditions
     caveat_from?: string; // "YYYY-MM-DD": the caveat only applies from this date on
   }
@@ -91,11 +92,22 @@
     const t = new Date();
     const now = new Date(t.getFullYear(), t.getMonth(), t.getDate());
     const out: Row[] = [];
-    for (const s of list as Season[]) {
-      const startDate = parseDate(s?.start);
-      const endDate = parseDate(s?.end);
-      if (!s || typeof s.name !== "string" || !startDate || !endDate) continue;
+    for (const src of list as Season[]) {
+      if (!src || typeof src.name !== "string") continue;
+      let s: Season = src;
+      // A split season lists its segments in `windows`; show the current one, else the next, else the last.
+      const segs = (Array.isArray(s.windows) ? s.windows : [{ start: s.start, end: s.end }])
+        .map((w) => ({ a: parseDate(w?.start), b: parseDate(w?.end) }))
+        .filter((w): w is { a: Date; b: Date } => !!w.a && !!w.b)
+        .sort((x, y) => x.a.getTime() - y.a.getTime());
+      if (!segs.length) continue;
+      let idx = segs.findIndex((w) => now >= w.a && now <= w.b);
+      if (idx < 0) idx = segs.findIndex((w) => now < w.a);
+      if (idx < 0) idx = segs.length - 1;
+      const startDate = segs[idx].a;
+      const endDate = segs[idx].b;
       const status: Status = now < startDate ? "upcoming" : now > endDate ? "closed" : "open";
+      if (segs.length > 1) s = { ...s, note: [s.note, `${idx + 1} of ${segs.length}`].filter(Boolean).join(" · ") };
       const from = s.caveat_from ? parseDate(s.caveat_from) : null;
       const caution = status === "open" && !!s.caveat && (!from || now >= from);
       out.push({ ...s, startDate, endDate, status, caution });

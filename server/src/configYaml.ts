@@ -35,7 +35,7 @@ interface YamlShape extends Partial<AppConfig> {
   dashboards?: Record<string, { widgets?: YamlWidget[] }>;
 }
 
-const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands"];
+const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs"];
 
 let appConfig: AppConfig = {
   skin: "aviation",
@@ -536,10 +536,203 @@ dashboards:
             - { name: "Bobwhite Quail", icon: "🐦", start: "2026-11-21", end: "2027-02-28" }
             - { name: "Ruffed Grouse", icon: "🪶", start: "2026-10-12", end: "2027-02-28" }
             - { name: "Raccoon / Opossum", icon: "🦝", start: "2026-10-12", end: "2027-02-28" }
-            - { name: "Mourning Dove", icon: "🕊️", start: "2026-09-05", end: "2027-01-30", note: splits }
-            - { name: "Ducks", icon: "🦆", start: "2026-10-15", end: "2027-01-30", note: splits }
-            - { name: "Canada Goose", icon: "🪿", start: "2026-10-15", end: "2027-02-06", note: splits }
+            - { name: "Mourning Dove", icon: "🕊️", start: "2026-09-05", end: "2027-01-30", windows: [{ start: "2026-09-05", end: "2026-10-10" }, { start: "2026-11-07", end: "2026-11-28" }, { start: "2026-12-16", end: "2027-01-30" }] }
+            - { name: "Ducks", icon: "🦆", start: "2026-10-15", end: "2027-01-30", note: "inland zone", windows: [{ start: "2026-10-15", end: "2026-10-17" }, { start: "2026-11-07", end: "2026-11-28" }, { start: "2026-12-18", end: "2027-01-30" }] }
+            - { name: "Canada Goose", icon: "🪿", start: "2026-10-15", end: "2027-02-06", note: "resident zone", windows: [{ start: "2026-10-15", end: "2026-10-24" }, { start: "2026-11-07", end: "2026-12-05" }, { start: "2026-12-17", end: "2027-02-06" }] }
+            - { name: "Light Geese", icon: "🪿", start: "2026-11-07", end: "2027-03-10" }
             - { name: "Woodcock", icon: "🌰", start: "2026-12-10", end: "2027-01-30" }
+      # NC hunting regulations quick reference. Hand-curated from 15A NCAC 10B (deer,
+      # bear, turkey, small game), G.S. 103-2 and 113-291.1 (Sunday, hours, methods) and
+      # the NCWRC 2026-27 migratory game bird proclamation (dove, woodcock, ducks,
+      # geese). Each species links to its source. Season dates live in the gamelands
+      # panel; this panel is limits, methods and reporting. Re-check every August 1,
+      # then bump valid_through.
+      - widget: regs
+        x: 0
+        y: 8
+        w: 8
+        h: 4
+        settings:
+          title: REGULATIONS · NC
+          source: https://www.ncwildlife.gov/hunt/fishing-hunting-trapping-regulations
+          default: deer
+          valid_through: "2027-06-30"
+          species:
+            - id: general
+              name: "All game"
+              icon: "📋"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0201.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Hours", value: "½ hour before sunrise to ½ hour after sunset (migratory birds: ½ hour before sunrise to sunset)" }
+                - { label: "Methods", value: "Rifle, shotgun (10 gauge or smaller), bow, dogs or falconry; no rifles for turkey" }
+                - { label: "Sunday", value: "On public hunting land, firearms are legal for animals and upland birds except 9:30 AM – 12:30 PM, never within 500 yards of a place of worship, and no firearm deer hunting with dogs. Migratory birds are never legal on Sunday." }
+                - { label: "Report", value: "Big game: validate the report card before moving the animal, then register by app, online or 1-800-446-8663 before skinning, dismembering, leaving it unattended or handing it off (otherwise by noon the next day)" }
+              notes:
+                - "Nothing taken from a vehicle that is moving, has the engine running or has its passenger area occupied (mobility exceptions apply)"
+                - "No artificial light, electronic or recorded calls, nets, traps, snares or fire unless a rule or statute allows it"
+                - "No wild birds with bait; no turkey within 300 yards of bait until 10 days after it is gone"
+                - "Cervid urine, blood and gland lures are restricted (CWD): only specific synthetic or certified products are legal"
+            - id: deer
+              name: "Deer"
+              icon: "🦌"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0203.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "6 per season: up to 2 with visible antlers and 4 antlerless" }
+                - { label: "Methods", value: "Archery season: archery equipment only. Blackpowder season: blackpowder firearms and archery. Gun (all lawful weapons) season: any lawful weapon, bows included" }
+                - { label: "Report", value: "Big game: validate the report card before moving the animal, then register by app, online or 1-800-446-8663 before skinning, dismembering, leaving it unattended or handing it off (otherwise by noon the next day)" }
+              notes:
+                - "Youth days (under 16, all lawful weapons): Sep 26–27 statewide, plus Thanksgiving Day and the Friday after (Nov 26–27) in the western mountain counties"
+                - "Urban archery: Jan 9 – Feb 14, 2027 in participating cities; archery only, and not on game lands inside a city"
+                - "On game lands the antlerless window comes from that land's own rule (see the gamelands panel)"
+                - "Where dogs are regulated, none during blackpowder or urban seasons, except one leashed dog to retrieve a deer"
+                - "CWD Management Area counties have their own seasons (rule .0502)"
+            - id: bear
+              name: "Black bear"
+              icon: "🐻"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0202.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "1 per day, 1 possession, 1 per season" }
+                - { label: "Methods", value: "Rifle, shotgun or bow; bait allowed during the season in the listed counties (natural, unprocessed grain, fruit, nut or vegetable only)" }
+                - { label: "Report", value: "Big game: validate the report card before moving the animal, then register by app, online or 1-800-446-8663 before skinning, dismembering, leaving it unattended or handing it off (otherwise by noon the next day)" }
+              notes:
+                - "Never take a cub, or a female with a cub at her side"
+                - "Illegal as bait: processed food, honey, sugar, syrup, peanut butter, grease, salt, animal parts, scent sprays or powders; never take a bear while it is eating bait"
+                - "No dogs for bear in: Alamance (south of I-85), Anson (west of NC 742), Cabarrus, Chatham, Davie, Davidson, Forsyth, Gaston, Guilford, Lee, Lincoln, Mecklenburg, Montgomery, Orange (south of I-85), Randolph, Rockingham, Rowan, Stanly, Union, Wake (south of NC 98)"
+                - "Piedmont counties: open with the deer all-lawful-weapons season. Mountain counties: a split season with a gap"
+                - "Closed on posted Bear Management Areas except by permit"
+            - id: turkey
+              name: "Wild turkey"
+              icon: "🦃"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0209.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "1 per day, 2 possession, 2 per season; bearded or male turkeys only" }
+                - { label: "Methods", value: "Shotgun or archery; no rifles; no electronic or recorded calls" }
+                - { label: "Report", value: "Turkey is big game: validate and register like deer" }
+              notes:
+                - "Youth-only weekend (under 16): Apr 10–11, 2027, limit 1"
+                - "Not within 300 yards of bait until 10 days after the bait is gone"
+                - "Many game lands require a permit for turkey; check the land's rule (gamelands panel)"
+            - id: squirrel
+              name: "Squirrel"
+              icon: "🐿️"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0206.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "Gray and red: 8 per day combined, no possession or season limit. Fox squirrel: 1 per day, 2 possession, 10 per season" }
+                - { label: "Methods", value: "Rifle, shotgun or bow; blunt arrowheads are legal on small game" }
+                - { label: "Hours", value: "½ hour before sunrise to ½ hour after sunset" }
+              notes:
+                - "Gray squirrel also has a spring season: May 17–31, 2027"
+                - "Fox squirrel closes Jan 31, 2027 (gray and red close Feb 28)"
+            - id: rabbit
+              name: "Rabbit"
+              icon: "🐇"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0207.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "5 per day; no possession or season limit" }
+                - { label: "Methods", value: "Rifle, shotgun, bow or dogs; box-traps are also allowed in season" }
+                - { label: "Hours", value: "½ hour before sunrise to ½ hour after sunset" }
+              notes:
+                - "A hunting license serves as the transportation permit for live box-trapped rabbits"
+            - id: quail
+              name: "Bobwhite quail"
+              icon: "🐦"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0208.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "6 per day, 12 possession; no season limit" }
+                - { label: "Methods", value: "Rifle, shotgun, bow, dogs or falconry" }
+                - { label: "Hours", value: "½ hour before sunrise to ½ hour after sunset" }
+              notes:
+                - "Season opens the Saturday before Thanksgiving"
+            - id: grouse
+              name: "Ruffed grouse"
+              icon: "🪶"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0210.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "3 per day, 6 possession, 30 per season" }
+                - { label: "Methods", value: "Rifle, shotgun, bow, dogs or falconry" }
+                - { label: "Hours", value: "½ hour before sunrise to ½ hour after sunset" }
+              notes:
+            - id: raccoon
+              name: "Raccoon & opossum"
+              icon: "🦝"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20b/15a%20ncac%2010b%20.0205.html"
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "Raccoon: 3 per day, no possession or season limit. Opossum: no limit" }
+                - { label: "Methods", value: "Rifle, shotgun, bow or dogs" }
+                - { label: "Season", value: "Opens at sunrise on the Monday nearest Oct 15" }
+              notes:
+                - "Do not carry axes or saws while hunting them"
+            - id: dove
+              name: "Dove"
+              icon: "🕊️"
+              url: "https://www.ncwildlife.gov/media/5176/download?attachment="
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "15 per day (mourning and white-winged combined), 45 possession" }
+                - { label: "Methods", value: "Shotgun plugged to 3 shells; no rifles" }
+                - { label: "Hours", value: "½ hour before sunrise to sunset" }
+              notes:
+                - "2026-27 segments: Sep 5 – Oct 10, Nov 7 – 28, Dec 16 – Jan 30"
+                - "No migratory bird hunting on Sundays, by any method"
+                - "No baiting: nothing taken on or within 300 yards of exposed grain, salt or feed (standing or flooded crops and normal farming are OK)"
+                - "Falconry: 3 per day, 9 possession, within the regular bag"
+            - id: woodcock
+              name: "Woodcock"
+              icon: "🌰"
+              url: "https://www.ncwildlife.gov/media/5176/download?attachment="
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "3 per day, 9 possession" }
+                - { label: "Methods", value: "Shotgun plugged to 3 shells; no rifles" }
+                - { label: "Hours", value: "½ hour before sunrise to sunset" }
+              notes:
+                - "2026-27 season: Dec 10 – Jan 30"
+                - "No migratory bird hunting on Sundays, by any method"
+                - "No baiting: nothing taken on or within 300 yards of exposed grain, salt or feed (standing or flooded crops and normal farming are OK)"
+                - "Falconry: 3 per day, 9 possession, within the regular bag"
+            - id: ducks
+              name: "Ducks"
+              icon: "🦆"
+              url: "https://www.ncwildlife.gov/media/5176/download?attachment="
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "6 ducks per day, 18 possession, in total: max 4 mallards (2 hens), 3 wood ducks, 3 pintails, 2 redheads, 2 canvasbacks, 2 black ducks, 1 mottled duck, 1 fulvous whistling duck. Scaup: 1 before Jan 8, 2 from then on" }
+                - { label: "Also", value: "Mergansers 5 (max 2 hooded). Coots 15. Sea ducks: 4 total (max 3 scoters, 3 eiders with 1 hen, or 3 long-tailed), counted within the 6" }
+                - { label: "Methods", value: "Shotgun plugged to 3 shells; no rifles; no sinkboxes or low floating devices" }
+                - { label: "Hours", value: "½ hour before sunrise to sunset" }
+              notes:
+                - "Inland zone: Oct 15–17, Nov 7–28, Dec 18 – Jan 30. Coastal zone: Oct 23–24, Nov 7–28, Dec 17 – Jan 30"
+                - "Black and mottled ducks closed until Nov 21; harlequin ducks closed"
+                - "Youth and Veterans/Military days: Dec 5 and Feb 6 (statewide), same limits. Youth are 15 or under with an adult 18 or older"
+                - "Game land impoundments have their own day limits (see the land's rule)"
+                - "Tundra swan by permit only"
+                - "No migratory bird hunting on Sundays, by any method"
+                - "No baiting: nothing taken on or within 300 yards of exposed grain, salt or feed (standing or flooded crops and normal farming are OK)"
+                - "Falconry: 3 per day, 9 possession, within the regular bag"
+            - id: geese
+              name: "Geese"
+              icon: "🪿"
+              url: "https://www.ncwildlife.gov/media/5176/download?attachment="
+              updated: "2026-11"
+              facts:
+                - { label: "Bag", value: "Canada and white-fronted: 5 per day in the Resident Population Zone, 2 in the Northeast Hunt Zone. Light geese (snow, Ross's): 25 per day, no possession limit. Brant: 1" }
+                - { label: "Methods", value: "Shotgun plugged to 3 shells; no rifles. After Feb 6, light geese allow unplugged guns and electronic calls" }
+                - { label: "Hours", value: "½ hour before sunrise to sunset" }
+              notes:
+                - "Resident zone: Oct 15–24, Nov 7 – Dec 5, Dec 17 – Feb 6. Northeast zone: Dec 28 – Jan 30. Light geese: Nov 7 – Mar 10. Brant: Dec 28 – Jan 30"
+                - "September Canada goose season (Sep 1–30): 15 per day; west of US 17 only, hours run to ½ hour after sunset, unplugged guns and electronic calls allowed"
+                - "No migratory bird hunting on Sundays, by any method"
+                - "No baiting: nothing taken on or within 300 yards of exposed grain, salt or feed (standing or flooded crops and normal farming are OK)"
+                - "Falconry: 3 per day, 9 possession, within the regular bag"
   home:
     widgets:
       - widget: clock

@@ -9,6 +9,7 @@
   import ClockWeather from "./widgets/ClockWeather.svelte";
   import Hunting from "./widgets/Hunting.svelte";
   import Gamelands from "./widgets/Gamelands.svelte";
+  import Regs from "./widgets/Regs.svelte";
 
   let session = $state<SessionInfo | null>(null);
   let dashboard = $state<ResolvedDashboard | null>(null);
@@ -70,6 +71,8 @@
           <Hunting settings={placement.settings} />
         {:else if placement.widget === "gamelands"}
           <Gamelands settings={placement.settings} />
+        {:else if placement.widget === "regs"}
+          <Regs settings={placement.settings} />
         {/if}
       </div>
     {/each}

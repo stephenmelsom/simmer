@@ -7,7 +7,7 @@ export interface SessionInfo {
 
 export interface Placement {
   id: number;
-  widget: "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands";
+  widget: "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs";
   settings: Record<string, any>;
   grid_x: number;
   grid_y: number;
