@@ -224,3 +224,52 @@ a:hover {
     transform: none;
   }
 }
+
+/* ——— Workshop inputs (woodworking calculators) ——— */
+
+.field {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--chart-ink);
+  background: var(--panel-black);
+  border: 1px solid var(--bezel-line);
+  border-radius: 3px;
+  padding: 2px 4px;
+  min-width: 0;
+}
+.field:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--phosphor) 60%, transparent);
+}
+select.field option {
+  background: var(--panel-black);
+  color: var(--chart-ink);
+}
+.btn {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--phosphor) 35%, transparent);
+  border-radius: 3px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--phosphor);
+}
+.btn.on {
+  color: var(--panel-black);
+  background: var(--phosphor);
+}
+.btn.ghost {
+  color: var(--chart-ink-dim);
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  color: var(--ifr);
+}

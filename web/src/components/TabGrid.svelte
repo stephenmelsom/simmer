@@ -15,6 +15,9 @@
   import PotaSpots from "../widgets/PotaSpots.svelte";
   import Repeaters from "../widgets/Repeaters.svelte";
   import PskReporter from "../widgets/PskReporter.svelte";
+  import BoardFeet from "../widgets/BoardFeet.svelte";
+  import Species from "../widgets/Species.svelte";
+  import ShopRef from "../widgets/ShopRef.svelte";
 
   let {
     tab,
@@ -72,6 +75,12 @@
         <Repeaters settings={placement.settings} />
       {:else if placement.widget === "pskreporter"}
         <PskReporter settings={placement.settings} placementId={placement.id} />
+      {:else if placement.widget === "boardfeet"}
+        <BoardFeet settings={placement.settings} />
+      {:else if placement.widget === "species"}
+        <Species settings={placement.settings} />
+      {:else if placement.widget === "shopref"}
+        <ShopRef settings={placement.settings} />
       {/if}
     </div>
   {/each}

@@ -145,6 +145,9 @@ Widget settings reference:
 | `pota` | `bands: [160m…70cm]`, `modes: [CW, SSB, FT8, FT4, DATA, AM, FM, RTTY]` (`DATA` = any digital), `max`, `refresh_seconds` |
 | `pskreporter` | `callsign`, `window_minutes` (15–1440), `lat`, `lon` (distance fallback) |
 | `repeaters` | `repeaters: [{freq, offset, tone, mode, name, location, notes, url}]`, `updated`, `title` |
+| `boardfeet` | `waste_percent` (default 15), `price_per_bf`, `prices: [{name, price}]` — cut list kept per browser |
+| `species` | `species: [{id, name, janka, sg, cr, ct, notes, cautions, url}]`, `default`, `mc_from`, `mc_to`, `source` |
+| `shopref` | `sections: [{id, title, columns, rows, notes, url, updated}]` — plus a built-in fraction/decimal/mm converter |
 
 `units` is `imperial` (°F, mph — the default) or `metric` (°C, km/h). It affects
 displayed temperatures and wind; aviation numbers stay aviation (knots, SM,

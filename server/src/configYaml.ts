@@ -58,7 +58,7 @@ interface YamlShape extends Partial<AppConfig> {
 
 const TAB_SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
-const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps", "flightcats", "windy", "grayline", "spaceweather", "pota", "repeaters", "pskreporter"];
+const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps", "flightcats", "windy", "grayline", "spaceweather", "pota", "repeaters", "pskreporter", "boardfeet", "species", "shopref"];
 
 let appConfig: AppConfig = {
   skin: "aviation",
@@ -438,6 +438,108 @@ dashboards:
               updated: ""
               repeaters: []
               # - { freq: "146.940", offset: "-0.6", tone: "100.0", mode: FM, name: Example, location: Somewhere }
+      - id: woodworking
+        title: Woodworking
+        widgets:
+          # Board-feet cut list, computed in the browser; rows are kept per browser
+          # (localStorage). BF = qty × (quarters/4) × width" × length" / 144.
+          # waste_percent: added on top of the total (default 15).
+          # price_per_bf: optional default $/BF. prices: optional [{name, price}] —
+          # adds a species column, and a row with a species uses that price.
+          - widget: boardfeet
+            x: 0
+            y: 0
+            w: 7
+            h: 5
+            settings:
+              waste_percent: 15
+              prices: []
+              # - { name: Red oak, price: 6.50 }
+          # Species reference + wood movement calculator. Each species: id, name,
+          # janka (side hardness, lbf @12% MC), sg (specific gravity @12% MC),
+          # cr / ct (radial / tangential dimensional-change coefficient per 1% MC,
+          # valid 6–14% MC), notes[], cautions[], url. Movement = width × C × ΔMC;
+          # flatsawn uses ct, quartersawn uses cr. mc_from / mc_to: calculator
+          # defaults. Values from the USDA FPL Wood Handbook (FPL-GTR-190, 2010):
+          # Table 5-3b (12% MC rows) and Table 13-5. Hickory = shagbark (cr/ct are
+          # the handbook's "true hickory" group); SYP = loblolly.
+          - widget: species
+            x: 7
+            y: 0
+            w: 5
+            h: 5
+            settings:
+              source: https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/fplgtr190.pdf
+              default: red-oak
+              mc_from: 6
+              mc_to: 12
+              species:
+                - { id: red-oak, name: Red oak (northern), janka: 1290, sg: 0.63, cr: 0.00158, ct: 0.00369, notes: ["Open pores; not rot-resistant — keep it indoors", "Quartersawn shows ray fleck"] }
+                - { id: white-oak, name: White oak, janka: 1360, sg: 0.68, cr: 0.00180, ct: 0.00365, notes: ["Tyloses plug the pores — the outdoor / watertight oak", "Quartersawn: strong ray fleck, the classic Arts & Crafts look"], cautions: ["High tannin: steel fasteners and steel wool stain it black"] }
+                - { id: hard-maple, name: Hard maple (sugar), janka: 1450, sg: 0.63, cr: 0.00165, ct: 0.00353, notes: ["Burns easily with dull bits or slow feed", "Blotches under pigment stain — use a dye or conditioner"] }
+                - { id: soft-maple, name: Soft maple (red), janka: 950, sg: 0.54, cr: 0.00137, ct: 0.00289, notes: ["Easier to work than hard maple; good paint grade", "Blotches under stain"] }
+                - { id: cherry, name: Black cherry, janka: 950, sg: 0.50, cr: 0.00126, ct: 0.00248, notes: ["Darkens noticeably with light over months", "Blotch-prone under stain; burns with router bits"] }
+                - { id: walnut, name: Black walnut, janka: 1010, sg: 0.55, cr: 0.00190, ct: 0.00274, notes: ["Sapwood is pale; steaming or selection evens it out"], cautions: ["Dust is a known skin and respiratory sensitizer"] }
+                - { id: white-ash, name: White ash, janka: 1320, sg: 0.60, cr: 0.00169, ct: 0.00274, notes: ["Tough and shock-resistant: tool handles, bats", "Bends well when steamed"] }
+                - { id: poplar, name: Yellow-poplar, janka: 540, sg: 0.42, cr: 0.00158, ct: 0.00289, notes: ["Heartwood runs green to purple; paint-grade and secondary wood", "Machines cleanly, fuzzes when sanded"] }
+                - { id: hickory, name: Hickory (shagbark), janka: 1880, sg: 0.72, cr: 0.00259, ct: 0.00411, notes: ["Very hard and tough, hard on edges", "Moves a lot — leave extra room in panels"] }
+                - { id: white-pine, name: Eastern white pine, janka: 380, sg: 0.35, cr: 0.00071, ct: 0.00212, notes: ["Very stable for a softwood", "Dents easily; resin can bleed through finish — seal knots with shellac"] }
+                - { id: syp, name: Southern yellow pine (loblolly), janka: 690, sg: 0.51, cr: 0.00165, ct: 0.00259, notes: ["Hard latewood / soft earlywood bands — sand carefully", "Resinous; dewaxed shellac as a sealer helps"] }
+          # Shop quick reference. sections[]: {id, title, columns[], rows[[...]],
+          # notes[], url, updated} — any table you like, picked from the dropdown.
+          # The fraction / decimal / mm converter on top is always shown.
+          - widget: shopref
+            x: 0
+            y: 5
+            w: 12
+            h: 5
+            settings:
+              sections:
+                - id: screws
+                  title: Screw pilot holes
+                  columns: [Gauge, Pilot · hardwood, Pilot · softwood, Shank clearance]
+                  rows:
+                    - ["#6", 3/32", 5/64", 9/64"]
+                    - ["#8", 7/64", 3/32", 11/64"]
+                    - ["#10", 1/8", 7/64", 3/16"]
+                    - ["#12", 9/64", 1/8", 7/32"]
+                  notes:
+                    - "Typical tapered wood screws — test on scrap; dense woods (hickory, hard maple) may need the next size up"
+                - id: router
+                  title: Router speed
+                  columns: [Bit diameter, Max RPM]
+                  rows:
+                    - [Up to 1", "24,000"]
+                    - [1-1/4" – 2", "18,000"]
+                    - [2-1/4" – 2-1/2", "16,000"]
+                    - [3" – 3-1/2", "12,000"]
+                  notes:
+                    - "Burning: feed faster or drop the speed; chatter or tear-out: slow down"
+                - id: glue
+                  title: Glue timing
+                  columns: [Glue, Open / working, Clamp, Full cure, Min temp]
+                  rows:
+                    - [Titebond Original, "~5 min", "30–60 min", 24 h, "50°F"]
+                    - [Titebond II, "~5 min", "30–60 min", 24 h, "55°F"]
+                    - [Titebond III, "~8 min", "30–60 min", 24 h, "47°F"]
+                    - [Gorilla Wood Glue (PVA), "—", "20–30 min", 24 h, "55°F"]
+                    - [Gorilla Original (PU), "—", "1–2 h", 24 h, "40°F"]
+                    - [West System 105/205, "60–70 min (thin film, 72°F)", until cured, see TDS, "40°F"]
+                  notes:
+                    - "Clamp times are for unstressed joints; wait the full cure before stressing or machining"
+                    - "Gorilla and West System from the makers' product pages (2026-11). Titebond is typical published data — titebond.com was down when this was seeded; confirm there."
+                  updated: 2026-11
+                - id: finish
+                  title: Finish timing
+                  columns: [Finish, Recoat, Light use, Full cure]
+                  rows:
+                    - [Oil-based poly, "12–24 h", 48 h, "~30 days"]
+                    - [Water-based poly, "2–3 h", 24 h, "~7–21 days"]
+                    - [Shellac, "1–2 h", same day, few days]
+                    - [Lacquer (nitro), "30–60 min", few hours, "~1–2 weeks"]
+                    - [Danish oil / oil-varnish, "6–8 h (wipe off after ~15 min)", 72 h, "~30 days"]
+                  notes:
+                    - "Typical at ~70°F / 50% RH. Cold or humid shop: longer. Follow the can — it wins over this table."
           # NC game lands: rules per land (15A NCAC 10D .02xx, linked per land) plus
           # that land's deer/bear dates. A land that spans several deer/bear zones gets
           # one entry per county group, since dates differ by zone. "7 days/week" lands

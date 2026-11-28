@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { env } from "./env.js";
 
-export type WidgetType = "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs" | "maps" | "flightcats" | "windy" | "grayline" | "spaceweather" | "pota" | "repeaters" | "pskreporter";
+export type WidgetType = "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs" | "maps" | "flightcats" | "windy" | "grayline" | "spaceweather" | "pota" | "repeaters" | "pskreporter" | "boardfeet" | "species" | "shopref";
 
 export interface Placement {
   id: number;
