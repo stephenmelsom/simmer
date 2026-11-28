@@ -5,12 +5,15 @@
     start: string; // "YYYY-MM-DD"
     end: string; // "YYYY-MM-DD"
     note?: string;
+    caveat?: string; // shown behind a (!) button when the season is open with conditions
+    caveat_from?: string; // "YYYY-MM-DD": the caveat only applies from this date on
   }
 
   type Status = "open" | "upcoming" | "closed";
 
   interface Row extends Season {
     status: Status;
+    caution: boolean; // open, but a caveat applies right now
     startDate: Date;
     endDate: Date;
   }
@@ -87,13 +90,22 @@
       const endDate = parseDate(s?.end);
       if (!s || typeof s.name !== "string" || !startDate || !endDate) continue;
       const status: Status = now < startDate ? "upcoming" : now > endDate ? "closed" : "open";
-      out.push({ ...s, startDate, endDate, status });
+      const from = s.caveat_from ? parseDate(s.caveat_from) : null;
+      const caution = status === "open" && !!s.caveat && (!from || now >= from);
+      out.push({ ...s, startDate, endDate, status, caution });
     }
     return out.sort((a, b) => {
       if (RANK[a.status] !== RANK[b.status]) return RANK[a.status] - RANK[b.status];
       const key = a.status === "open" ? "endDate" : "startDate";
       return a[key].getTime() - b[key].getTime();
     });
+  }
+
+  // Which caveat panels are expanded, keyed by land + season.
+  let expandedKeys = $state<Record<string, boolean>>({});
+  const keyOf = (r: Row) => `${land?.id}:${r.name}`;
+  function toggle(r: Row) {
+    expandedKeys[keyOf(r)] = !expandedKeys[keyOf(r)];
   }
 
   // This land's own (zone-specific) seasons.
@@ -108,15 +120,32 @@
 {#snippet seasonList(rows: Row[])}
   <ul class="seasons">
     {#each rows as r (r.name)}
-      <li class="season" class:open={r.status === "open"} class:closed={r.status === "closed"}>
+      <li
+        class="season"
+        class:open={r.status === "open" && !r.caution}
+        class:caution={r.caution}
+        class:closed={r.status === "closed"}
+      >
         <span class="sname">
           {#if r.icon}<span class="icon">{r.icon}</span>{/if}{r.name}
           {#if r.note}<span class="note">{r.note}</span>{/if}
         </span>
         <span class="range data">
           {fmt(r.startDate)} – {fmt(r.endDate)}
-          <span class="dot" class:open={r.status === "open"}></span>
+          {#if r.caution}
+            <button
+              class="warn"
+              type="button"
+              aria-label="Caveats for {r.name}"
+              aria-expanded={!!expandedKeys[keyOf(r)]}
+              onclick={() => toggle(r)}>!</button
+            >
+          {/if}
+          <span class="dot" class:open={r.status === "open" && !r.caution} class:caution={r.caution}></span>
         </span>
+        {#if r.caution && expandedKeys[keyOf(r)]}
+          <p class="caveat">{r.caveat}</p>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -310,6 +339,13 @@
   li.season.closed {
     color: var(--chart-ink-dim);
   }
+  li.season {
+    flex-wrap: wrap;
+  }
+  li.season.caution {
+    background: color-mix(in srgb, var(--caution) 13%, transparent);
+    box-shadow: inset 2px 0 0 var(--caution);
+  }
   li.season.open {
     background: color-mix(in srgb, var(--vfr) 12%, transparent);
     box-shadow: inset 2px 0 0 var(--vfr);
@@ -335,6 +371,42 @@
     height: 7px;
     border-radius: 50%;
     background: var(--chart-ink-dim);
+  }
+  .dot.caution {
+    background: var(--caution);
+    box-shadow: 0 0 5px var(--caution);
+  }
+  .warn {
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--caution);
+    background: transparent;
+    color: var(--caution);
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .warn:hover,
+  .warn[aria-expanded="true"] {
+    background: var(--caution);
+    color: var(--panel-black);
+  }
+  .caveat {
+    flex-basis: 100%;
+    margin: 2px 0 2px 2px;
+    padding: 4px 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--chart-ink);
+    border-left: 2px solid var(--caution);
+    background: color-mix(in srgb, var(--caution) 8%, transparent);
   }
   .dot.open {
     background: var(--vfr);

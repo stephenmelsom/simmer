@@ -286,7 +286,9 @@ dashboards:
       # that land's deer/bear dates. A land that spans several deer/bear zones gets
       # one entry per county group, since dates differ by zone. "7 days/week" lands
       # allow Sunday hunting, "6 days/week" lands do not. Statewide seasons (no
-      # zones) are in settings.seasons, shown as their own Statewide section. Hand-curated:
+      # zones) are in settings.seasons, shown as their own Statewide section. A season can
+      # carry caveat (+ optional caveat_from date): once open and past that date it shows
+      # amber with a (!) button that reveals the text. Hand-curated:
       # re-check against the NCWRC sheet and each rule every August 1, then bump
       # valid_through.
       - widget: gamelands
@@ -309,9 +311,9 @@ dashboards:
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-02" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2026-10-16" }
-                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-03", caveat: "The bow-only window ended Oct 2. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2027-01-01", caveat_from: "2026-10-17", caveat: "The blackpowder-only window ended Oct 16. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Oct 17 – Oct 30 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
                 - { name: "Black Bear", icon: "🐻", start: "2026-10-17", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
@@ -328,9 +330,9 @@ dashboards:
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
-                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-31", caveat: "The bow-only window ended Oct 30. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The blackpowder-only window ended Nov 13. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Nov 14 – Nov 27 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
                 - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
@@ -347,8 +349,8 @@ dashboards:
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-31", caveat: "The bow-only window ended Oct 30. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The blackpowder-only window ended Nov 13. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
                 - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
                 - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
@@ -367,8 +369,8 @@ dashboards:
               permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-02" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2026-10-16" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-03", caveat: "The bow-only window ended Oct 2. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2027-01-01", caveat_from: "2026-10-17", caveat: "The blackpowder-only window ended Oct 16. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
                 - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01" }
                 - { name: "Black Bear", icon: "🐻", start: "2026-10-17", end: "2027-01-01" }
               rules:
@@ -387,9 +389,9 @@ dashboards:
               permit: "Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1"
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
-                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-31", caveat: "The bow-only window ended Oct 30. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The blackpowder-only window ended Nov 13. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Nov 14 – Nov 27 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
                 - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer (either sex): first open day of the All Lawful Weapons season through the 2nd Friday after"
@@ -407,9 +409,9 @@ dashboards:
               permit: "Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1"
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-02" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2026-10-16" }
-                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-03", caveat: "The bow-only window ended Oct 2. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2027-01-01", caveat_from: "2026-10-17", caveat: "The blackpowder-only window ended Oct 16. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Oct 17 – Oct 30 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
                 - { name: "Black Bear", icon: "🐻", start: "2026-10-17", end: "2027-01-01" }
               rules:
                 - "Deer (either sex): first open day of the All Lawful Weapons season through the 2nd Friday after"
@@ -426,9 +428,9 @@ dashboards:
               sunday: true
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
-                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-31", caveat: "The bow-only window ended Oct 30. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The blackpowder-only window ended Nov 13. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Nov 14 – Nov 27 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
                 - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
@@ -443,9 +445,9 @@ dashboards:
               sunday: true
               updated: "2026-11"
               seasons:
-                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
-                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
-                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2027-01-01", caveat_from: "2026-10-31", caveat: "The bow-only window ended Oct 30. Archery equipment stays legal through the blackpowder and gun seasons, but firearms hunters share the woods from then on." }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2027-01-01", caveat_from: "2026-11-14", caveat: "The blackpowder-only window ended Nov 13. Muzzleloaders stay legal during the gun season, alongside modern firearms." }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01", caveat: "On this game land, antlerless deer may be taken only Nov 14 – Nov 27 (first open day through the 2nd Friday after). Outside that window, antlered deer only." }
                 - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"

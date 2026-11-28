@@ -17,6 +17,7 @@
   --mvfr: #2e7dd1;
   --ifr: #e23d4b;
   --lifr: #c043c1;
+  --caution: #f0802b; /* open, but with caveats */
   --unkn: #5a6771;
 
   --font-display: "Chakra Petch", "IBM Plex Sans", sans-serif;
