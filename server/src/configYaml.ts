@@ -286,14 +286,14 @@ dashboards:
       # that land's deer/bear dates. A land that spans several deer/bear zones gets
       # one entry per county group, since dates differ by zone. "7 days/week" lands
       # allow Sunday hunting, "6 days/week" lands do not. Statewide seasons (no
-      # zones) are in settings.seasons and show as "also open". Hand-curated:
+      # zones) are in settings.seasons, shown as their own Statewide section. Hand-curated:
       # re-check against the NCWRC sheet and each rule every August 1, then bump
       # valid_through.
       - widget: gamelands
         x: 8
         y: 5
         w: 4
-        h: 6
+        h: 7
         settings:
           title: GAMELANDS · NC
           source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps

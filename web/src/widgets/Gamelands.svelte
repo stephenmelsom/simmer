@@ -99,13 +99,28 @@
   // This land's own (zone-specific) seasons.
   let landRows = $derived(toRows(land?.seasons));
 
-  // Statewide seasons: shown as "also open now" plus the next one to open.
+  // Statewide seasons (no zones), shown as their own section.
   let statewide = $derived(toRows(settings.seasons));
-  let alsoOpen = $derived(statewide.filter((r) => r.status === "open"));
-  let nextUp = $derived(statewide.find((r) => r.status === "upcoming"));
 
   let rules = $derived<string[]>(Array.isArray(land?.rules) ? land.rules.filter((r) => typeof r === "string") : []);
 </script>
+
+{#snippet seasonList(rows: Row[])}
+  <ul class="seasons">
+    {#each rows as r (r.name)}
+      <li class="season" class:open={r.status === "open"} class:closed={r.status === "closed"}>
+        <span class="sname">
+          {#if r.icon}<span class="icon">{r.icon}</span>{/if}{r.name}
+          {#if r.note}<span class="note">{r.note}</span>{/if}
+        </span>
+        <span class="range data">
+          {fmt(r.startDate)} – {fmt(r.endDate)}
+          <span class="dot" class:open={r.status === "open"}></span>
+        </span>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <section class="panel" class:stale={expired}>
   <header>
@@ -139,40 +154,24 @@
       {/if}
     </dl>
 
-    {#if landRows.length}
-      <ul class="seasons">
-        {#each landRows as r (r.name)}
-          <li class="season" class:open={r.status === "open"} class:closed={r.status === "closed"}>
-            <span class="sname">
-              {#if r.icon}<span class="icon">{r.icon}</span>{/if}{r.name}
-              {#if r.note}<span class="note">{r.note}</span>{/if}
-            </span>
-            <span class="range data">
-              {fmt(r.startDate)} – {fmt(r.endDate)}
-              <span class="dot" class:open={r.status === "open"}></span>
-            </span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
+    <div class="body">
+      {#if landRows.length}
+        <h3 class="sec">Seasons</h3>
+        {@render seasonList(landRows)}
+      {/if}
 
-    {#if rules.length}
-      <ul>
-        {#each rules as r}<li>{r}</li>{/each}
-      </ul>
-    {/if}
+      {#if statewide.length}
+        <h3 class="sec">Statewide</h3>
+        {@render seasonList(statewide)}
+      {/if}
 
-    {#if statewide.length}
-      <p class="also">
-        <span class="lbl">Also open</span>
-        {#if alsoOpen.length}
-          {alsoOpen.map((r) => r.name).join(" · ")}
-        {:else}
-          nothing statewide
-        {/if}
-        {#if nextUp}<span class="next">next: {nextUp.name} opens {fmt(nextUp.startDate)}</span>{/if}
-      </p>
-    {/if}
+      {#if rules.length}
+        <h3 class="sec">Notes</h3>
+        <ul class="notes">
+          {#each rules as r}<li>{r}</li>{/each}
+        </ul>
+      {/if}
+    </div>
 
     <footer>
       {#if land.updated}<span class="stamp">checked {land.updated}</span>{/if}
@@ -234,8 +233,7 @@
     color: var(--panel-black);
     background: var(--ifr);
   }
-  .stale ul,
-  .stale .also,
+  .stale .body,
   .stale .facts {
     opacity: 0.55;
   }
@@ -296,8 +294,7 @@
   }
 
   .seasons {
-    margin-bottom: 6px;
-    flex: none;
+    margin-bottom: 2px;
   }
   li.season {
     display: flex;
@@ -343,24 +340,27 @@
     background: var(--vfr);
     box-shadow: 0 0 5px var(--vfr);
   }
-  .also {
-    margin: 6px 0 0;
-    padding: 0 6px;
-    font-size: 11px;
-    line-height: 1.4;
-    color: var(--chart-ink);
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
-  .also .lbl {
+  .body ul {
+    overflow: visible;
+  }
+  .sec {
+    margin: 8px 6px 3px;
+    padding-bottom: 2px;
     font-family: var(--font-display);
     font-size: 9px;
-    letter-spacing: 0.16em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--chart-ink-dim);
-    margin-right: 6px;
+    color: var(--phosphor);
+    border-bottom: 1px solid color-mix(in srgb, var(--phosphor) 25%, transparent);
   }
-  .also .next {
-    display: block;
-    color: var(--chart-ink-dim);
+  .body > .sec:first-child {
+    margin-top: 2px;
   }
 
   footer {
