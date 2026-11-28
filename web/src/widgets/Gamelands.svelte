@@ -4,6 +4,7 @@
     name: string;
     region?: string;
     zone?: string; // NCWRC deer zone(s), by county
+    bear?: string; // bear unit + season window(s), by county
     url?: string; // that land's rule/map page
     days?: string; // e.g. "7 days/week"
     sunday?: boolean;
@@ -74,6 +75,9 @@
     <dl class="facts">
       {#if land.zone}
         <div><dt>Zone</dt><dd class="data">{land.zone}</dd></div>
+      {/if}
+      {#if land.bear}
+        <div><dt>Bear</dt><dd class="data">{land.bear}</dd></div>
       {/if}
       {#if land.days}
         <div><dt>Days</dt><dd class="data">{land.days}</dd></div>

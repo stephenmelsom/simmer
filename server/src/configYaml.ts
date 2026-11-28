@@ -408,6 +408,7 @@ dashboards:
             - id: harris
               name: Harris
               zone: "Central (Chatham) · Northeastern (Wake) · Southeastern (Harnett)"
+              bear: "Piedmont: Oct 17 – Jan 1 (Wake, Harnett) · Nov 14 – Jan 1 (Chatham)"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
               days: 7 days/week
               sunday: true
@@ -422,6 +423,7 @@ dashboards:
             - id: jordan
               name: Jordan
               zone: "Central (Chatham, Durham, Orange) · Northeastern (Wake)"
+              bear: "Piedmont: Nov 14 – Jan 1 (Chatham, Durham, Orange) · Oct 17 – Jan 1 (Wake)"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
               days: 6 days/week
               sunday: false
@@ -437,6 +439,7 @@ dashboards:
             - id: butner-falls
               name: Butner-Falls of Neuse
               zone: "Central (Durham, Granville) · Northeastern (Wake)"
+              bear: "Piedmont: Nov 14 – Jan 1 (Durham, Granville) · Oct 17 – Jan 1 (Wake)"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
               days: 6 days/week
               sunday: false
@@ -452,6 +455,7 @@ dashboards:
             - id: chatham
               name: Chatham
               zone: "Central"
+              bear: "Piedmont: Nov 14 – Jan 1"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0216.html"
               days: 7 days/week
               sunday: true
@@ -464,6 +468,7 @@ dashboards:
             - id: lee
               name: Lee
               zone: "Central"
+              bear: "Piedmont: Nov 14 – Jan 1"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0245.html"
               days: 7 days/week
               sunday: true
