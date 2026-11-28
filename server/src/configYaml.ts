@@ -287,7 +287,7 @@ dashboards:
             x: 4
             y: 0
             w: 5
-            h: 5
+            h: 3
             settings:
               airports: [KHRJ]
               show_taf: true
@@ -299,7 +299,7 @@ dashboards:
             x: 9
             y: 0
             w: 3
-            h: 5
+            h: 3
             settings:
               center: KHRJ                 # defaults to home_airport
               radius_nm: 60                # clamped to 10–150
@@ -308,12 +308,12 @@ dashboards:
             x: 0
             y: 2
             w: 4
-            h: 3
+            h: 4
             settings: {}
           - widget: links
-            x: 0
-            y: 5
-            w: 12
+            x: 4
+            y: 3
+            w: 8
             h: 3
             settings:
               groups:
