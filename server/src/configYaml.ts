@@ -58,7 +58,7 @@ interface YamlShape extends Partial<AppConfig> {
 
 const TAB_SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
-const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs"];
+const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps"];
 
 let appConfig: AppConfig = {
   skin: "aviation",
@@ -792,6 +792,32 @@ dashboards:
                     - "No migratory bird hunting on Sundays, by any method"
                     - "No baiting: nothing taken on or within 300 yards of exposed grain, salt or feed (standing or flooded crops and normal farming are OK)"
                     - "Falconry: 3 per day, 9 possession, within the regular bag"
+          # Official NCWRC PDF map per gameland, proxied + cached by the server. Follows the
+          # gamelands panel's selection, so each id here must match a gamelands land id. The
+          # PDFs are indexed on the NCWRC game-lands-maps pages (piedmont / mountain / coastal);
+          # urls must be https on ncwildlife.gov/.org. Several lands may share one PDF.
+          - widget: maps
+            x: 0
+            y: 8
+            w: 12
+            h: 7
+            settings:
+              title: GAMELAND MAP · NCWRC
+              source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps
+              default: harris-wake
+              maps:
+                - { id: harris-wake, name: "Harris", url: "https://www.ncwildlife.gov/media/882/download" }
+                - { id: harris-chatham, name: "Harris", url: "https://www.ncwildlife.gov/media/882/download" }
+                - { id: jordan-chatham, name: "Jordan", url: "https://www.ncwildlife.gov/media/888/download" }
+                - { id: jordan-wake, name: "Jordan", url: "https://www.ncwildlife.gov/media/888/download" }
+                - { id: butner-falls-durham, name: "Butner-Falls of Neuse", url: "https://www.ncwildlife.gov/media/716/download" }
+                - { id: butner-falls-wake, name: "Butner-Falls of Neuse", url: "https://www.ncwildlife.gov/media/716/download" }
+                - { id: chatham, name: "Chatham", url: "https://www.ncwildlife.gov/media/879/download" }
+                - { id: lee, name: "Lee", url: "https://www.ncwildlife.gov/media/886/download" }
+                - { id: uwharrie, name: "Uwharrie", url: "https://www.ncwildlife.gov/media/902/download" }
+                - { id: pisgah-western-zone, name: "Pisgah", url: "https://www.ncwildlife.gov/media/943/download" }
+                - { id: pisgah-watauga, name: "Pisgah", url: "https://www.ncwildlife.gov/media/943/download" }
+                - { id: sandy-mush, name: "Sandy Mush", url: "https://www.ncwildlife.gov/media/939/download" }
   home:
     widgets:
       - widget: clock

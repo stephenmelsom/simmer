@@ -6,6 +6,7 @@ import { getMetars, validIcaos } from "../widgets/metar.js";
 import { getSolar } from "../widgets/solar.js";
 import { getOpenMeteo } from "../widgets/weather.js";
 import { getLinkHealth } from "../widgets/links.js";
+import { getMapPdf } from "../widgets/maps.js";
 
 export const apiRoutes = new Hono<AuthEnv>();
 
@@ -62,6 +63,23 @@ apiRoutes.get("/widgets/links/health", async (c) => {
     return c.json(await getLinkHealth(placement));
   } catch (err) {
     return c.json({ error: (err as Error).message }, 400);
+  }
+});
+
+apiRoutes.get("/widgets/maps/pdf", async (c) => {
+  const placement = Number(c.req.query("placement"));
+  const land = c.req.query("land") ?? "";
+  if (!Number.isInteger(placement) || !land) return c.json({ error: "placement and land query params required" }, 400);
+  try {
+    const { data, stale } = await getMapPdf(placement, land);
+    c.header("Content-Type", "application/pdf");
+    c.header("Content-Disposition", `inline; filename="${land.replace(/[^a-z0-9-]/gi, "")}.pdf"`);
+    c.header("Cache-Control", "private, max-age=3600");
+    if (stale) c.header("X-Simmer-Stale", "1");
+    return c.body(new Uint8Array(data));
+  } catch (err) {
+    const msg = (err as Error).message;
+    return c.json({ error: msg }, msg.startsWith("Unknown") || msg.startsWith("Invalid") ? 400 : 502);
   }
 });
 

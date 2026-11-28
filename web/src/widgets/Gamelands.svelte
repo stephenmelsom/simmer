@@ -66,6 +66,8 @@
     try {
       localStorage.setItem(KEY, id);
     } catch {}
+    // Same-tab sibling widgets (maps) can't see `storage` events; tell them directly.
+    window.dispatchEvent(new CustomEvent("simmer:gamelands:select", { detail: id }));
   }
 
   // Expired once settings.valid_through ("YYYY-MM-DD", inclusive) has passed. NC rules

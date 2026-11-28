@@ -7,6 +7,7 @@
   import Hunting from "../widgets/Hunting.svelte";
   import Gamelands from "../widgets/Gamelands.svelte";
   import Regs from "../widgets/Regs.svelte";
+  import Maps from "../widgets/Maps.svelte";
 
   let {
     tab,
@@ -48,6 +49,8 @@
         <Gamelands settings={placement.settings} />
       {:else if placement.widget === "regs"}
         <Regs settings={placement.settings} />
+      {:else if placement.widget === "maps"}
+        <Maps settings={placement.settings} placementId={placement.id} />
       {/if}
     </div>
   {/each}
