@@ -650,7 +650,7 @@ dashboards:
             x: 0
             y: 8
             w: 8
-            h: 5
+            h: 4
             settings:
               title: REGULATIONS · NC
               source: https://www.ncwildlife.gov/hunt/fishing-hunting-trapping-regulations
@@ -862,7 +862,7 @@ dashboards:
             x: 8
             y: 8
             w: 4
-            h: 5
+            h: 4
             settings:
               groups:
                 - name: NC Hunting
