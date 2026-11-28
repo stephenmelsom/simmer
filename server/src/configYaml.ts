@@ -282,201 +282,186 @@ dashboards:
                 - name: POTA
                   url: https://pota.app
                   icon: "🏞️"
-      # NC 2026-2027 game seasons — dates from the NCWRC "season dates at a glance"
-      # sheet. The panel has a zone picker (remembered per browser): deer dates use
-      # NCWRC's five deer regions, and each season can override start/end/note per
-      # zone id under "zones:". Seasons without an override are statewide. Bear is
-      # by management unit/county, so the per-region values are the nearest match
-      # (see notes). CWD Management Area counties (Cumberland/Sampson, Forsyth/
-      # Stokes/Surry/Wilkes/Yadkin) have their own dates and a special Aug 22-23
-      # early season — check the sheet. Some migratory-bird splits firm up when the
-      # digest publishes Aug 1, 2026. The widget derives Open/Upcoming/Closed from
-      # today's date; update yearly.
-      - widget: hunting
+      # NC game lands: rules per land (15A NCAC 10D .02xx, linked per land) plus
+      # that land's deer/bear dates. A land that spans several deer/bear zones gets
+      # one entry per county group, since dates differ by zone. "7 days/week" lands
+      # allow Sunday hunting, "6 days/week" lands do not. Statewide seasons (no
+      # zones) are in settings.seasons and show as "also open". Hand-curated:
+      # re-check against the NCWRC sheet and each rule every August 1, then bump
+      # valid_through.
+      - widget: gamelands
         x: 8
         y: 5
         w: 4
-        h: 3
-        settings:
-          title: HUNTING · NC
-          source: https://www.ncwildlife.gov/regulations/2026-2027-season-dates-glance
-          default_zone: central
-          valid_through: "2027-06-30" # NC license year ends Jun 30; panel flags itself expired after
-          zones:
-            - { id: ne, label: Northeastern }
-            - { id: se, label: Southeastern }
-            - { id: central, label: Central }
-            - { id: nw, label: Northwestern }
-            - { id: west, label: Western }
-          seasons:
-            # Big game
-            - name: Deer (Archery)
-              icon: "🏹"
-              start: "2026-09-12"
-              end: "2026-10-02"
-              zones:
-                central: { end: "2026-10-30" }
-                nw: { end: "2026-11-06" }
-                west: { end: "2026-11-13" }
-            - name: Deer (Blackpowder)
-              icon: "💥"
-              start: "2026-10-03"
-              end: "2026-10-16"
-              zones:
-                central: { start: "2026-10-31", end: "2026-11-13" }
-                nw: { start: "2026-11-07", end: "2026-11-20" }
-                west: { start: "2026-11-14", end: "2026-11-27" }
-            - name: Deer (Gun)
-              icon: "🦌"
-              start: "2026-10-17"
-              end: "2027-01-01"
-              zones:
-                central: { start: "2026-11-14" }
-                nw: { start: "2026-11-21" }
-                west: { start: "2026-11-28" }
-            - name: Black Bear
-              icon: "🐻"
-              start: "2026-10-03"
-              end: "2027-01-01"
-              note: by county
-              zones:
-                ne: { start: "2026-11-14", end: "2026-12-27", note: "coastal · by county" }
-                se: { start: "2026-11-09", note: "coastal · by county" }
-                central: { start: "2026-11-14", note: "piedmont · by county" }
-                nw: { start: "2026-11-21", note: "piedmont · by county" }
-                west: { note: "mountain · splits" }
-            - name: Wild Turkey (Spring)
-              icon: "🦃"
-              start: "2027-04-17"
-              end: "2027-05-15"
-            # Small game
-            - name: Squirrel
-              icon: "🐿️"
-              start: "2026-10-12"
-              end: "2027-02-28"
-            - name: Rabbit
-              icon: "🐇"
-              start: "2026-10-12"
-              end: "2027-02-28"
-            - name: Bobwhite Quail
-              icon: "🐦"
-              start: "2026-11-21"
-              end: "2027-02-28"
-            - name: Ruffed Grouse
-              icon: "🪶"
-              start: "2026-10-12"
-              end: "2027-02-28"
-            - name: Raccoon / Opossum
-              icon: "🦝"
-              start: "2026-10-12"
-              end: "2027-02-28"
-            # Waterfowl / migratory (split seasons — span shown)
-            - name: Mourning Dove
-              icon: "🕊️"
-              start: "2026-09-05"
-              end: "2027-01-30"
-              note: splits
-            - name: Ducks
-              icon: "🦆"
-              start: "2026-10-15"
-              end: "2027-01-30"
-              note: splits
-            - name: Canada Goose
-              icon: "🪿"
-              start: "2026-10-15"
-              end: "2027-02-06"
-              note: splits
-            - name: Woodcock
-              icon: "🌰"
-              start: "2026-12-10"
-              end: "2027-01-30"
-      # NC game land rules — each land's rule is in NC Admin Code 15A NCAC 10D
-      # .02xx (sections linked per land); "7 days/week" lands allow Sunday hunting,
-      # "6 days/week" lands do not. Hand-curated: re-check "updated" against the
-      # current rule each August 1 (rule amendments take effect then).
-      - widget: gamelands
-        x: 0
-        y: 8
-        w: 6
-        h: 3
+        h: 6
         settings:
           title: GAMELANDS · NC
           source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps
-          default: harris
-          valid_through: "2027-06-30" # rules are re-amended each Aug 1; panel flags itself expired after
+          default: harris-wake
+          valid_through: "2027-06-30"
           lands:
-            - id: harris
-              name: Harris
-              zone: "Central (Chatham) · Northeastern (Wake) · Southeastern (Harnett)"
-              bear: "Piedmont: Oct 17 – Jan 1 (Wake, Harnett) · Nov 14 – Jan 1 (Chatham)"
+            - id: harris-wake
+              name: "Harris · Wake, Harnett"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
+              zone: "Northeastern (Wake) / Southeastern (Harnett)"
               days: 7 days/week
               sunday: true
-              permit: Turkey by permit (not archery zones)
+              permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-02" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2026-10-16" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-10-17", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
                 - "Waterfowl (posted impoundments): Tue/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
-                - No permanent hunting blinds
-                - Bicycles restricted (hunters in the act of hunting exempt)
-                - No horseback riding or target shooting
-            - id: jordan
-              name: Jordan
-              zone: "Central (Chatham, Durham, Orange) · Northeastern (Wake)"
-              bear: "Piedmont: Nov 14 – Jan 1 (Chatham, Durham, Orange) · Oct 17 – Jan 1 (Wake)"
-              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
-              days: 6 days/week
-              sunday: false
-              permit: Turkey by permit (not archery zones)
+                - "No permanent hunting blinds"
+                - "Bicycles restricted (hunters in the act of hunting exempt)"
+                - "No horseback riding or target shooting"
+            - id: harris-chatham
+              name: "Harris · Chatham"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0233.html"
+              zone: "Central"
+              days: 7 days/week
+              sunday: true
+              permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
-                - Deer (either sex) on open days of the All Lawful Weapons season
-                - "Waterfowl: Mon/Wed/Sat, opening and closing days, Thanksgiving, Christmas, New Year's"
-                - Horseback only on posted areas (American Tobacco Trail, equestrian trails); 16+ need a game land license off the ATT
-                - Bicycles restricted to designated areas (hunters in the act of hunting exempt)
-                - Camping only on posted areas
-                - No target shooting
-            - id: butner-falls
-              name: Butner-Falls of Neuse
-              zone: "Central (Durham, Granville) · Northeastern (Wake)"
-              bear: "Piedmont: Nov 14 – Jan 1 (Durham, Granville) · Oct 17 – Jan 1 (Wake)"
-              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
+                - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
+                - "Waterfowl (posted impoundments): Tue/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
+                - "No permanent hunting blinds"
+                - "Bicycles restricted (hunters in the act of hunting exempt)"
+                - "No horseback riding or target shooting"
+            - id: jordan-chatham
+              name: "Jordan · Chatham, Durham, Orange"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
+              zone: "Central"
               days: 6 days/week
               sunday: false
-              permit: Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1
+              permit: "Turkey by permit (not archery zones)"
               updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex) on open days of the All Lawful Weapons season"
+                - "Waterfowl: Mon/Wed/Sat, opening and closing days, Thanksgiving, Christmas, New Year's"
+                - "Horseback only on posted areas (American Tobacco Trail, equestrian trails); 16+ need a game land license off the ATT"
+                - "Bicycles restricted to designated areas (hunters in the act of hunting exempt)"
+                - "Camping only on posted areas"
+                - "No target shooting"
+            - id: jordan-wake
+              name: "Jordan · Wake"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0240.html"
+              zone: "Northeastern"
+              days: 6 days/week
+              sunday: false
+              permit: "Turkey by permit (not archery zones)"
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-02" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2026-10-16" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-10-17", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex) on open days of the All Lawful Weapons season"
+                - "Waterfowl: Mon/Wed/Sat, opening and closing days, Thanksgiving, Christmas, New Year's"
+                - "Horseback only on posted areas (American Tobacco Trail, equestrian trails); 16+ need a game land license off the ATT"
+                - "Bicycles restricted to designated areas (hunters in the act of hunting exempt)"
+                - "Camping only on posted areas"
+                - "No target shooting"
+            - id: butner-falls-durham
+              name: "Butner-Falls of Neuse · Durham, Granville"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
+              zone: "Central"
+              days: 6 days/week
+              sunday: false
+              permit: "Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1"
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer (either sex): first open day of the All Lawful Weapons season through the 2nd Friday after"
                 - "Waterfowl: Tue/Thu/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
-                - No dogs for deer west of NC 50 and south of Falls Lake
-                - Bicycles restricted to designated areas (hunters in the act of hunting exempt)
+                - "No dogs for deer west of NC 50 and south of Falls Lake"
+                - "Bicycles restricted to designated areas (hunters in the act of hunting exempt)"
                 - "Camping on posted areas; Mountains-to-Sea Trail camp area year-round, 2 nights max, no campfires"
-                - No horseback riding or target shooting
+                - "No horseback riding or target shooting"
+            - id: butner-falls-wake
+              name: "Butner-Falls of Neuse · Wake"
+              url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0211.html"
+              zone: "Northeastern"
+              days: 6 days/week
+              sunday: false
+              permit: "Turkey by permit (not archery zones); special permit for posted impoundment waterfowl after Nov 1"
+              updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-02" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-03", end: "2026-10-16" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-10-17", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-10-17", end: "2027-01-01" }
+              rules:
+                - "Deer (either sex): first open day of the All Lawful Weapons season through the 2nd Friday after"
+                - "Waterfowl: Tue/Thu/Sat, opening and closing days, Thanksgiving, Christmas, New Year's, MLK Day"
+                - "No dogs for deer west of NC 50 and south of Falls Lake"
+                - "Bicycles restricted to designated areas (hunters in the act of hunting exempt)"
+                - "Camping on posted areas; Mountains-to-Sea Trail camp area year-round, 2 nights max, no campfires"
+                - "No horseback riding or target shooting"
             - id: chatham
-              name: Chatham
-              zone: "Central"
-              bear: "Piedmont: Nov 14 – Jan 1"
+              name: "Chatham"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0216.html"
+              zone: "Central"
               days: 7 days/week
               sunday: true
               updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
                 - "Horseback: 7 days May 16 to Aug 31, Sundays only Sep 1 to May 15"
-                - Bicycles restricted (hunters in the act of hunting exempt)
-                - No target shooting
+                - "Bicycles restricted (hunters in the act of hunting exempt)"
+                - "No target shooting"
             - id: lee
-              name: Lee
-              zone: "Central"
-              bear: "Piedmont: Nov 14 – Jan 1"
+              name: "Lee"
               url: "http://reports.oah.state.nc.us/ncac/title%2015a%20-%20environmental%20quality/chapter%2010%20-%20wildlife%20resources%20and%20water%20safety/subchapter%20d/15a%20ncac%2010d%20.0245.html"
+              zone: "Central"
               days: 7 days/week
               sunday: true
               updated: "2026-11"
+              seasons:
+                - { name: "Deer (Archery)", icon: "🏹", start: "2026-09-12", end: "2026-10-30" }
+                - { name: "Deer (Blackpowder)", icon: "💥", start: "2026-10-31", end: "2026-11-13" }
+                - { name: "Deer (Gun)", icon: "🦌", start: "2026-11-14", end: "2027-01-01" }
+                - { name: "Black Bear", icon: "🐻", start: "2026-11-14", end: "2027-01-01" }
               rules:
                 - "Deer: antlered or antlerless from the first open day of the visible-antlers season through the 2nd Friday after"
-                - Bicycles restricted (hunters in the act of hunting exempt)
-                - No target shooting
+                - "Bicycles restricted (hunters in the act of hunting exempt)"
+                - "No target shooting"
+          seasons:   # statewide, no zones
+            - { name: "Wild Turkey (Spring)", icon: "🦃", start: "2027-04-17", end: "2027-05-15" }
+            - { name: "Squirrel", icon: "🐿️", start: "2026-10-12", end: "2027-02-28" }
+            - { name: "Rabbit", icon: "🐇", start: "2026-10-12", end: "2027-02-28" }
+            - { name: "Bobwhite Quail", icon: "🐦", start: "2026-11-21", end: "2027-02-28" }
+            - { name: "Ruffed Grouse", icon: "🪶", start: "2026-10-12", end: "2027-02-28" }
+            - { name: "Raccoon / Opossum", icon: "🦝", start: "2026-10-12", end: "2027-02-28" }
+            - { name: "Mourning Dove", icon: "🕊️", start: "2026-09-05", end: "2027-01-30", note: splits }
+            - { name: "Ducks", icon: "🦆", start: "2026-10-15", end: "2027-01-30", note: splits }
+            - { name: "Canada Goose", icon: "🪿", start: "2026-10-15", end: "2027-02-06", note: splits }
+            - { name: "Woodcock", icon: "🌰", start: "2026-12-10", end: "2027-01-30" }
   home:
     widgets:
       - widget: clock

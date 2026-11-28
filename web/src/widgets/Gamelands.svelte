@@ -1,10 +1,26 @@
 <script lang="ts">
+  interface Season {
+    name: string;
+    icon?: string;
+    start: string; // "YYYY-MM-DD"
+    end: string; // "YYYY-MM-DD"
+    note?: string;
+  }
+
+  type Status = "open" | "upcoming" | "closed";
+
+  interface Row extends Season {
+    status: Status;
+    startDate: Date;
+    endDate: Date;
+  }
+
   interface Land {
     id: string;
     name: string;
     region?: string;
     zone?: string; // NCWRC deer zone(s), by county
-    bear?: string; // bear unit + season window(s), by county
+    seasons?: Season[]; // zone-specific seasons for this part of the land (deer, bear)
     url?: string; // that land's rule/map page
     days?: string; // e.g. "7 days/week"
     sunday?: boolean;
@@ -52,6 +68,42 @@
     return now > new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   });
 
+  // ---- Seasons. Dates are absolute "YYYY-MM-DD" local calendar dates.
+  function parseDate(s: unknown): Date | null {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+  const RANK: Record<Status, number> = { open: 0, upcoming: 1, closed: 2 };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmt = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+
+  function toRows(list: unknown): Row[] {
+    if (!Array.isArray(list)) return [];
+    const t = new Date();
+    const now = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    const out: Row[] = [];
+    for (const s of list as Season[]) {
+      const startDate = parseDate(s?.start);
+      const endDate = parseDate(s?.end);
+      if (!s || typeof s.name !== "string" || !startDate || !endDate) continue;
+      const status: Status = now < startDate ? "upcoming" : now > endDate ? "closed" : "open";
+      out.push({ ...s, startDate, endDate, status });
+    }
+    return out.sort((a, b) => {
+      if (RANK[a.status] !== RANK[b.status]) return RANK[a.status] - RANK[b.status];
+      const key = a.status === "open" ? "endDate" : "startDate";
+      return a[key].getTime() - b[key].getTime();
+    });
+  }
+
+  // This land's own (zone-specific) seasons.
+  let landRows = $derived(toRows(land?.seasons));
+
+  // Statewide seasons: shown as "also open now" plus the next one to open.
+  let statewide = $derived(toRows(settings.seasons));
+  let alsoOpen = $derived(statewide.filter((r) => r.status === "open"));
+  let nextUp = $derived(statewide.find((r) => r.status === "upcoming"));
+
   let rules = $derived<string[]>(Array.isArray(land?.rules) ? land.rules.filter((r) => typeof r === "string") : []);
 </script>
 
@@ -76,9 +128,6 @@
       {#if land.zone}
         <div><dt>Zone</dt><dd class="data">{land.zone}</dd></div>
       {/if}
-      {#if land.bear}
-        <div><dt>Bear</dt><dd class="data">{land.bear}</dd></div>
-      {/if}
       {#if land.days}
         <div><dt>Days</dt><dd class="data">{land.days}</dd></div>
       {/if}
@@ -90,10 +139,39 @@
       {/if}
     </dl>
 
+    {#if landRows.length}
+      <ul class="seasons">
+        {#each landRows as r (r.name)}
+          <li class="season" class:open={r.status === "open"} class:closed={r.status === "closed"}>
+            <span class="sname">
+              {#if r.icon}<span class="icon">{r.icon}</span>{/if}{r.name}
+              {#if r.note}<span class="note">{r.note}</span>{/if}
+            </span>
+            <span class="range data">
+              {fmt(r.startDate)} – {fmt(r.endDate)}
+              <span class="dot" class:open={r.status === "open"}></span>
+            </span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
     {#if rules.length}
       <ul>
         {#each rules as r}<li>{r}</li>{/each}
       </ul>
+    {/if}
+
+    {#if statewide.length}
+      <p class="also">
+        <span class="lbl">Also open</span>
+        {#if alsoOpen.length}
+          {alsoOpen.map((r) => r.name).join(" · ")}
+        {:else}
+          nothing statewide
+        {/if}
+        {#if nextUp}<span class="next">next: {nextUp.name} opens {fmt(nextUp.startDate)}</span>{/if}
+      </p>
     {/if}
 
     <footer>
@@ -157,6 +235,7 @@
     background: var(--ifr);
   }
   .stale ul,
+  .stale .also,
   .stale .facts {
     opacity: 0.55;
   }
@@ -214,6 +293,74 @@
     position: absolute;
     left: 5px;
     color: var(--phosphor);
+  }
+
+  .seasons {
+    margin-bottom: 6px;
+    flex: none;
+  }
+  li.season {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 4px;
+  }
+  li.season::before {
+    content: none;
+  }
+  li.season.closed {
+    color: var(--chart-ink-dim);
+  }
+  li.season.open {
+    background: color-mix(in srgb, var(--vfr) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--vfr);
+  }
+  .icon {
+    margin-right: 6px;
+  }
+  .note {
+    margin-left: 6px;
+    font-size: 10px;
+    color: var(--chart-ink-dim);
+  }
+  .range {
+    font-size: 11px;
+    color: var(--chart-ink-dim);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--chart-ink-dim);
+  }
+  .dot.open {
+    background: var(--vfr);
+    box-shadow: 0 0 5px var(--vfr);
+  }
+  .also {
+    margin: 6px 0 0;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--chart-ink);
+  }
+  .also .lbl {
+    font-family: var(--font-display);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--chart-ink-dim);
+    margin-right: 6px;
+  }
+  .also .next {
+    display: block;
+    color: var(--chart-ink-dim);
   }
 
   footer {
