@@ -58,7 +58,7 @@ interface YamlShape extends Partial<AppConfig> {
 
 const TAB_SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
-const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps"];
+const WIDGET_TYPES: WidgetType[] = ["metar", "solar", "links", "clock", "hunting", "gamelands", "regs", "maps", "flightcats", "windy"];
 
 let appConfig: AppConfig = {
   skin: "aviation",
@@ -252,7 +252,7 @@ export function importYaml(text: string, opts: ImportOptions = {}): void {
 const DEFAULT_CONFIG = `# Simmer configuration — https://simmer.themelsoms.com
 # Edit this file (or use /api/config/import) and restart to apply.
 skin: aviation            # aviation | workshop | field | crt
-home_airport: KBOI        # drives the status-strip flight-category chip
+home_airport: KHRJ        # drives the status-strip flight-category chip
 
 # Checked top to bottom; the first group the user is in wins.
 group_dashboards:
@@ -279,20 +279,31 @@ dashboards:
             h: 2
             settings:
               weather_source: open-meteo   # open-meteo | metar — never both
-              latitude: 43.6166
-              longitude: -116.2004
-              place: Boise
+              latitude: 35.3794
+              longitude: -78.7356
+              place: Erwin
               units: imperial              # imperial (°F) | metric (°C)
           - widget: metar
             x: 4
             y: 0
-            w: 8
+            w: 5
             h: 5
             settings:
-              airports: [KBOI, KSEA, KPDX]
+              airports: [KHRJ]
               show_taf: true
               refresh_seconds: 300
               units: imperial              # pulled-out T/DP; the raw METAR stays °C
+          # Tally of VFR/MVFR/IFR/LIFR across every METAR station within radius_nm
+          # of center (center itself excluded), found by area — no airport list to keep.
+          - widget: flightcats
+            x: 9
+            y: 0
+            w: 3
+            h: 5
+            settings:
+              center: KHRJ                 # defaults to home_airport
+              radius_nm: 60                # clamped to 10–150
+              refresh_seconds: 300
           - widget: solar
             x: 0
             y: 2
@@ -338,6 +349,35 @@ dashboards:
                     - name: POTA
                       url: https://pota.app
                       icon: "🏞️"
+      - id: aviation
+        title: Aviation
+        widgets:
+          # Interactive Windy map (loads embed.windy.com in the browser, not proxied).
+          # layers: overlay ids shown as buttons, in order — bare ids get a built-in
+          # label, or use {id, label}. The picked layer is remembered per browser.
+          - widget: windy
+            x: 0
+            y: 0
+            w: 8
+            h: 8
+            settings:
+              lat: 35.3794
+              lon: -78.7356
+              zoom: 8                      # 3–12
+              product: ecmwf               # forecast model for non-radar layers
+              default_layer: radar
+              layers: [radar, satellite, clouds, cbase, visibility, wind, gust, rain, temp, pressure, cape, thunder]
+              units: imperial              # °F / in; wind is always kt
+          - widget: metar
+            x: 8
+            y: 0
+            w: 4
+            h: 8
+            settings:
+              airports: [KHRJ, KRDU, KFAY, KTTA, KJNX, KPOB, KSOP, KRWI]
+              show_taf: true
+              refresh_seconds: 300
+              units: imperial
           # NC game lands: rules per land (15A NCAC 10D .02xx, linked per land) plus
           # that land's deer/bear dates. A land that spans several deer/bear zones gets
           # one entry per county group, since dates differ by zone. "7 days/week" lands
@@ -607,10 +647,10 @@ dashboards:
           # panel; this panel is limits, methods and reporting. Re-check every August 1,
           # then bump valid_through.
           - widget: regs
-            x: 5
-            y: 0
-            w: 7
-            h: 8
+            x: 0
+            y: 8
+            w: 12
+            h: 7
             settings:
               title: REGULATIONS · NC
               source: https://www.ncwildlife.gov/hunt/fishing-hunting-trapping-regulations
@@ -797,10 +837,10 @@ dashboards:
           # PDFs are indexed on the NCWRC game-lands-maps pages (piedmont / mountain / coastal);
           # urls must be https on ncwildlife.gov/.org. Several lands may share one PDF.
           - widget: maps
-            x: 0
-            y: 8
-            w: 12
-            h: 7
+            x: 5
+            y: 0
+            w: 7
+            h: 8
             settings:
               title: GAMELAND MAP · NCWRC
               source: https://www.ncwildlife.gov/hunting/where-hunt-shoot/game-lands-maps

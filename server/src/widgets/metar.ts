@@ -9,7 +9,8 @@ type ParsedMetar = Omit<ReturnType<typeof parseMetar>, "issued">;
 
 const AWC = "https://aviationweather.gov/api/data";
 const METAR_TTL = 5 * 60 * 1000; // PRD: cache ~5 min, respect the 100 req/min limit
-const ICAO_RE = /^[A-Z0-9]{4}$/;
+export const ICAO_RE = /^[A-Z0-9]{4}$/;
+const STATION_TTL = 24 * 60 * 60 * 1000;
 
 export type FlightCategory = "VFR" | "MVFR" | "IFR" | "LIFR" | "UNKN";
 
@@ -44,6 +45,8 @@ interface AwcMetar {
   rawOb: string;
   name?: string;
   obsTime?: number; // epoch seconds
+  lat?: number;
+  lon?: number;
 }
 
 interface AwcTaf {
@@ -157,5 +160,95 @@ export async function getMetars(icaos: string[], includeTaf: boolean): Promise<C
         });
     }
     return reports;
+  });
+}
+
+// ---- Area flight categories: every reporting station within a radius ----
+
+export interface AreaStation {
+  icao: string;
+  name: string | null;
+  category: FlightCategory;
+  distanceNm: number;
+  observedAt: string | null;
+}
+
+export interface AreaCategories {
+  center: string;
+  radiusNm: number;
+  counts: Record<FlightCategory, number>;
+  stations: AreaStation[];
+}
+
+interface AwcStation {
+  icaoId: string;
+  lat: number;
+  lon: number;
+}
+
+export function clampRadius(raw: unknown): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return 60;
+  return Math.min(150, Math.max(10, Math.round(n)));
+}
+
+async function getStationCoords(icao: string): Promise<{ lat: number; lon: number }> {
+  const { data } = await cached(`station:${icao}`, STATION_TTL, async () => {
+    // AWC answers an unknown id with an empty body, not `[]`.
+    const text = await (await upstream(`${AWC}/stationinfo?ids=${icao}&format=json`)).text();
+    const list = (text.trim() ? JSON.parse(text) : []) as AwcStation[];
+    const st = list.find((s) => s.icaoId === icao);
+    if (!st || typeof st.lat !== "number" || typeof st.lon !== "number") throw new Error(`Invalid station: ${icao} not found`);
+    return { lat: st.lat, lon: st.lon };
+  });
+  return data;
+}
+
+/** Great-circle distance in nautical miles. */
+function distanceNm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const r = Math.PI / 180;
+  const dLat = (lat2 - lat1) * r;
+  const dLon = (lon2 - lon1) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
+  return 3440.065 * 2 * Math.asin(Math.sqrt(a));
+}
+
+export async function getAreaCategories(center: string, radiusNm: number): Promise<Cached<AreaCategories>> {
+  return cached(`area:${center}:${radiusNm}`, METAR_TTL, async () => {
+    const { lat, lon } = await getStationCoords(center);
+    const dLat = radiusNm / 60;
+    const dLon = radiusNm / (60 * Math.cos((lat * Math.PI) / 180));
+    const bbox = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map((v) => v.toFixed(3)).join(",");
+    const metars = (await (await upstream(`${AWC}/metar?bbox=${bbox}&format=json`)).json()) as AwcMetar[];
+
+    const latest = new Map<string, AwcMetar>();
+    for (const m of metars) {
+      if (m.icaoId === center || typeof m.lat !== "number" || typeof m.lon !== "number" || !m.rawOb) continue;
+      const prev = latest.get(m.icaoId);
+      if (!prev || (m.obsTime ?? 0) > (prev.obsTime ?? 0)) latest.set(m.icaoId, m);
+    }
+
+    const counts: Record<FlightCategory, number> = { VFR: 0, MVFR: 0, IFR: 0, LIFR: 0, UNKN: 0 };
+    const stations: AreaStation[] = [];
+    for (const m of latest.values()) {
+      const dist = distanceNm(lat, lon, m.lat!, m.lon!);
+      if (dist > radiusNm) continue; // bbox corners
+      let category: FlightCategory = "UNKN";
+      try {
+        category = toReport(m, null).category;
+      } catch {
+        // One unparseable ob shouldn't sink the whole area count.
+      }
+      counts[category]++;
+      stations.push({
+        icao: m.icaoId,
+        name: m.name ?? null,
+        category,
+        distanceNm: Math.round(dist),
+        observedAt: m.obsTime ? new Date(m.obsTime * 1000).toISOString() : null,
+      });
+    }
+    stations.sort((a, b) => a.distanceNm - b.distanceNm);
+    return { center, radiusNm, counts, stations };
   });
 }

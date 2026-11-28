@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { AuthEnv } from "../auth/middleware.js";
 import { resolveDashboard, isAdmin } from "../dashboards.js";
 import { exportYaml, importYaml, readConfigText, getAppConfig, ConfigError } from "../configYaml.js";
-import { getMetars, validIcaos } from "../widgets/metar.js";
+import { getMetars, validIcaos, getAreaCategories, clampRadius, ICAO_RE } from "../widgets/metar.js";
 import { getSolar } from "../widgets/solar.js";
 import { getOpenMeteo } from "../widgets/weather.js";
 import { getLinkHealth } from "../widgets/links.js";
@@ -33,6 +33,16 @@ apiRoutes.get("/widgets/metar", async (c) => {
   try {
     const result = await getMetars(validIcaos(ids), taf);
     return c.json(result);
+  } catch (err) {
+    return c.json({ error: (err as Error).message }, upstreamStatus(err));
+  }
+});
+
+apiRoutes.get("/widgets/flightcats", async (c) => {
+  const center = (c.req.query("center") ?? getAppConfig().home_airport).toUpperCase();
+  if (!ICAO_RE.test(center)) return c.json({ error: `Invalid ICAO code: ${center}` }, 400);
+  try {
+    return c.json(await getAreaCategories(center, clampRadius(c.req.query("radius"))));
   } catch (err) {
     return c.json({ error: (err as Error).message }, upstreamStatus(err));
   }

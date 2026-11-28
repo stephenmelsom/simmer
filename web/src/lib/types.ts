@@ -7,7 +7,7 @@ export interface SessionInfo {
 
 export interface Placement {
   id: number;
-  widget: "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs" | "maps";
+  widget: "metar" | "solar" | "links" | "clock" | "hunting" | "gamelands" | "regs" | "maps" | "flightcats" | "windy";
   settings: Record<string, any>;
   grid_x: number;
   grid_y: number;
@@ -52,6 +52,21 @@ export interface StationReport {
   dewpointC: number | null;
   altimeterInHg: number | null;
   taf: string | null;
+}
+
+export interface AreaStation {
+  icao: string;
+  name: string | null;
+  category: FlightCategory;
+  distanceNm: number;
+  observedAt: string | null;
+}
+
+export interface FlightCatsReport {
+  center: string;
+  radiusNm: number;
+  counts: Record<FlightCategory, number>;
+  stations: AreaStation[];
 }
 
 export interface BandCondition {

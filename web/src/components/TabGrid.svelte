@@ -8,6 +8,8 @@
   import Gamelands from "../widgets/Gamelands.svelte";
   import Regs from "../widgets/Regs.svelte";
   import Maps from "../widgets/Maps.svelte";
+  import FlightCats from "../widgets/FlightCats.svelte";
+  import WindyMap from "../widgets/WindyMap.svelte";
 
   let {
     tab,
@@ -51,6 +53,10 @@
         <Regs settings={placement.settings} />
       {:else if placement.widget === "maps"}
         <Maps settings={placement.settings} placementId={placement.id} />
+      {:else if placement.widget === "flightcats"}
+        <FlightCats settings={placement.settings} {homeAirport} />
+      {:else if placement.widget === "windy"}
+        <WindyMap settings={placement.settings} />
       {/if}
     </div>
   {/each}
